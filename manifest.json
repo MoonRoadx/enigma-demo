@@ -1,7 +1,7 @@
 {
-  "name": "Enigma Seed Vault",
-  "short_name": "EnigmaSeed",
-  "description": "Chiffrement de Seed Phrase style Enigma",
+  "name": "Enigma ",
+  "short_name": "Cypher",
+  "description": "Chiffrement Seed ",
   "start_url": "index.html",
   "display": "standalone",
   "background_color": "#0d0d0d",
