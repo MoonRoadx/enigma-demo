@@ -1,5 +1,7 @@
 <p align="center"><img src="icon-512.png" alt="Logo Cypher" width="160"></p>
 
+<p align="center"><strong>Français</strong> · <a href="README.en.md">English</a></p>
+
 # Cypher
 
 Cypher protège tes phrases de récupération de portefeuille crypto, tes mots de passe et tes codes de secours. Tout se passe sur ton appareil, sans connexion, sans compte et sans serveur.
@@ -84,7 +86,7 @@ Une part compte 19, 22, 25, 28 ou 31 mots. Ce n'est pas une phrase de portefeuil
 
 ## Imprimer une fiche
 
-Un bouton « Imprimer une fiche » apparaît après la création d'un leurre, d'un découpage ou d'une note chiffrée. La fiche contient les mots numérotés et un QR code. Pour relire le QR code, scanne-le avec l'appareil photo d'un téléphone et colle le texte dans Cypher.
+Un bouton « Imprimer une fiche » apparaît après la création d'un leurre, d'un découpage ou d'une note chiffrée. La fiche contient les mots numérotés et un QR code ; pour une note, elle contient le bloc chiffré, sans QR code s'il est trop long. Pour relire le QR code, scanne-le avec l'appareil photo d'un téléphone et colle le texte dans Cypher.
 
 - La fiche d'un leurre s'intitule « Phrase de récupération » et ne mentionne ni leurre ni Cypher. Décoche « En-têtes et pieds de page » dans la fenêtre d'impression, sinon le navigateur peut ajouter l'adresse du site.
 - Une imprimante peut garder une copie de ce qu'elle imprime. Évite les imprimantes partagées ou professionnelles, surtout pour les parts : elle les verrait toutes.
@@ -137,7 +139,7 @@ Si un seul caractère diffère (majuscules et minuscules se valent), n'utilise p
 ### Modifier le code
 
 1. Modifie `index.html`.
-2. Lance `node update-csp.mjs`. Sans cette étape, le navigateur bloque le code modifié. Le script met aussi à jour l'empreinte dans ce README.
+2. Lance `node update-csp.mjs`. Sans cette étape, le navigateur bloque le code modifié. Le script met aussi à jour l'empreinte dans les deux README.
 3. Change le numéro de version dans `sw.js`, sinon les utilisateurs gardent l'ancienne version.
 
 La politique de sécurité de la page interdit toute connexion sortante (`connect-src 'none'`).
@@ -145,8 +147,6 @@ La politique de sécurité de la page interdit toute connexion sortante (`connec
 Les formats ci-dessous suffisent à relire les données sans l'application. N'en change aucune valeur : les données existantes deviendraient illisibles.
 
 ### Leurre (format v2)
-
-Cette description suffit à relire un leurre sans l'application. Ne change aucune de ces valeurs : les leurres existants deviendraient illisibles.
 
 1. Convertir la phrase en entropie BIP-39 (`n` = 16, 20, 24, 28 ou 32 octets) et vérifier la somme de contrôle.
 2. Clé secrète : normalisation NFKC, espaces de début et de fin retirés, UTF-8.
