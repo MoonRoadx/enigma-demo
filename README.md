@@ -90,6 +90,10 @@ Un bouton « Imprimer une fiche » apparaît après la création d'un leurre, d'
 - Une imprimante peut garder une copie de ce qu'elle imprime. Évite les imprimantes partagées ou professionnelles, surtout pour les parts : elle les verrait toutes.
 - Ta phrase d'origine et ta clé ne sont jamais imprimées.
 
+## Langue de l'application
+
+Le bouton en haut à droite passe l'application du français à l'anglais, et inversement. Rien n'est effacé, et ton choix est retenu sur l'appareil. À la première ouverture, Cypher suit la langue du navigateur. La langue de l'application ne change pas celle de ta phrase.
+
 ## Phrases en français
 
 Cypher reconnaît seul la langue de la phrase. Le leurre et les parts restent dans la même langue, et c'est indispensable : la même phrase traduite ouvrirait un autre portefeuille. Beaucoup de portefeuilles n'acceptent que l'anglais : vérifie que le tien accepte le français.
@@ -111,7 +115,7 @@ Cypher reconnaît seul la langue de la phrase. Le leurre et les parts restent da
 Une fausse copie de Cypher pourrait voler tes phrases. Avant de l'utiliser, compare l'empreinte SHA-256 de ton `index.html` à celle-ci :
 
 ```
-59b74eaf5aa063673c5f960495181073b3f0f0a78f5ef8f5f6d76f1a89e34dd3
+006b75dd8886a89ce0ddd582e23ba7522d3db9aa86b24e066a05bd5311d04c8c
 ```
 
 - **Windows** (PowerShell) : `Get-FileHash index.html`
