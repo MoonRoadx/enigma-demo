@@ -1,5 +1,5 @@
 // Change ce numéro à chaque mise à jour : l'ancien cache est alors supprimé.
-const CACHE = 'cypher-v2.6.0';
+const CACHE = 'cypher-v2.7.0';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', event => {

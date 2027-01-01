@@ -18,6 +18,10 @@ Cypher protects your crypto wallet recovery phrases, your passwords and your bac
 | Spread my phrase across several places or people | Share |
 | Protect a password, 2FA codes or a text | Secret note |
 
+## Watch the demo
+
+The “Watch the demo” button plays the whole tour automatically, with a fake phrase and on-screen explanations. If a voice is installed on the device, it reads them aloud. You can pause, mute the voice or stop at any time. Typing is blocked during the demo.
+
 ## Practice first
 
 The “Practice with a fake phrase” button takes you through the essential steps without risk: create a decoy, verify your copy, recover the original. The phrase is drawn at random, and you can try a wrong key to see what happens.
@@ -123,7 +127,7 @@ Cypher recognizes the language of the phrase by itself. The decoy and the parts 
 A fake copy of Cypher could steal your phrases. Before you use it, compare the SHA-256 fingerprint of your `index.html` with this one:
 
 ```
-18a3940a3672b28f503e988c71bfa9364db664f7a1d09d85ab9ef6f0196df2fc
+dbc53d2b00b52be75497134ece9e61b4ebb0676764baf43f70fd75601f288bad
 ```
 
 - **Windows** (PowerShell): `Get-FileHash index.html`

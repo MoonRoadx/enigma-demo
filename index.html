@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8skD6+TShcKg0rDo1D7jG3fjUKk9JPzOs1TEemYb6+Y=' 'sha256-CBGD2Xw+v0YU2f+tpopv3tNPFMe5X+PyS2ScL5KIaXk=' 'sha256-5gfwIvUHk/4VSAnDg5r9jaZ7Us/0X6XoaEWJgKRB7/c=' 'wasm-unsafe-eval'; style-src 'sha256-49g6EVkXe7eMlEc1jS/qXZCkVfqe4Ax3tW3sYKvDqKg='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8skD6+TShcKg0rDo1D7jG3fjUKk9JPzOs1TEemYb6+Y=' 'sha256-CBGD2Xw+v0YU2f+tpopv3tNPFMe5X+PyS2ScL5KIaXk=' 'sha256-2ct7K0amzzAsyEaJ2x0fIHZ7jPlL6479+t3i6662JX0=' 'wasm-unsafe-eval'; style-src 'sha256-mi5cNgBsZnTYkBKJ9TjxNJy1Sa09Tly3DEWGh5uZ8D4='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Protège des phrases de récupération et des notes secrètes, hors ligne.">
@@ -32,7 +32,15 @@ header p { margin:4px 0 0; color:var(--muted); font-size:.9rem; }
 #net { margin:0 0 24px; font-size:.88rem; color:var(--muted); display:flex; gap:10px; align-items:baseline; }
 #net::before { content:''; flex:none; width:8px; height:8px; border-radius:50%; background:var(--good); }
 #net.online { color:var(--warn); } #net.online::before { background:var(--warn); }
-#trainStart { display:block; width:100%; margin:0 0 24px; }
+#starters { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 24px; }
+#demo { position:fixed; z-index:5; left:50%; transform:translateX(-50%); bottom:max(14px,env(safe-area-inset-bottom)); width:min(680px,calc(100% - 20px)); padding:20px 22px 18px; overflow:hidden; border:1px solid rgba(233,196,106,.5); border-radius:22px; background:rgba(20,20,22,.9); -webkit-backdrop-filter:blur(22px); backdrop-filter:blur(22px); box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 20px 60px rgba(0,0,0,.65); }
+#demoText { margin:0; min-height:4.2em; font-size:1.12rem; line-height:1.4; font-weight:500; }
+#demoBar { position:absolute; left:0; right:0; top:0; height:4px; background:rgba(255,255,255,.1); }
+#demoBar i { display:block; height:100%; width:0; background:var(--gold); transition:width .6s; }
+#demo .row { margin-top:10px; }
+.demoing { scroll-padding:16px 0 230px; } .demoing body { padding-bottom:240px; }
+.aim { outline:3px solid var(--gold) !important; outline-offset:5px; border-radius:14px; }
+.press { transform:scale(.97); filter:brightness(1.15); }
 #training { margin:0 0 24px; padding:18px 20px; border-radius:18px; border:1px solid rgba(233,196,106,.42); background:rgba(233,196,106,.09); }
 #training h2 { margin:0 0 6px; font-size:1.05rem; } #trainText { margin:0; font-size:.94rem; }
 #trainNext { margin-top:18px; }
@@ -83,7 +91,7 @@ details ul { margin:4px 0 0; padding-left:20px; } details li { margin-bottom:8px
   :root { color-scheme:light; }
   body::before { display:none; }
   body { background:#fff; min-height:0; color:#000; padding:0; }
-  main { display:none; }
+  main, #demo { display:none; }
   #sheet { display:block; }
   .page { padding:16mm; break-after:page; }
   .page:last-child { break-after:auto; }
@@ -99,6 +107,8 @@ details ul { margin:4px 0 0; padding-left:20px; } details li { margin-bottom:8px
   body { padding-left:10px; padding-right:10px; padding-top:max(12px,env(safe-area-inset-top)); }
   main { padding:20px 16px; border-radius:24px; }
   header { flex-wrap:wrap; gap:10px; } h1 { font-size:1.3rem; letter-spacing:.08em; } #lang { padding:8px 12px; } header img { width:48px; height:48px; } header > div { display:contents; } header > div p { order:3; flex:1 0 100%; margin:0; }
+  #starters { grid-template-columns:1fr; }
+  #demo { padding:16px 16px 14px; } #demoText { font-size:1.02rem; min-height:5.6em; } #demo button { padding:8px 12px; }
   #words, .part ol, .tabs { grid-template-columns:1fr 1fr; } .last { grid-column:1 / -1; }
 }
 @media (prefers-reduced-transparency:reduce) { main { background:#15181e; -webkit-backdrop-filter:none; backdrop-filter:none; } }
@@ -115,7 +125,10 @@ details ul { margin:4px 0 0; padding-left:20px; } details li { margin-bottom:8px
 
   <p id="net" role="status"></p>
 
-  <button type="button" id="trainStart">S'entraîner avec une fausse phrase</button>
+  <div id="starters">
+    <button type="button" id="demoStart">Voir la démo</button>
+    <button type="button" id="trainStart">S'entraîner avec une fausse phrase</button>
+  </div>
   <section id="training" aria-labelledby="trainTitle" hidden>
     <h2 id="trainTitle" tabindex="-1"></h2>
     <p id="trainText"></p>
@@ -226,6 +239,11 @@ details ul { margin:4px 0 0; padding-left:20px; } details li { margin-bottom:8px
     </ul>
   </details>
 </main>
+<section id="demo" aria-label="Démo" hidden>
+  <div id="demoBar"><i></i></div>
+  <p id="demoText" aria-live="polite"></p>
+  <div class="row"><button type="button" id="demoPause"></button><button type="button" id="demoVoice"></button><button type="button" id="demoStop"></button></div>
+</section>
 <div id="sheet"></div>
 <script>/*! argon2id : hash-wasm 4.13.0, licence MIT, (c) Dani Biro */
 /*!
@@ -392,7 +410,30 @@ const ENGLISH = {
  "Cette phrase est valide, mais la clé ou le leurre est faux. En vrai, aucun message ne te préviendrait : seule l'adresse du portefeuille le montre. Corrige et recommence.": "This phrase is valid, but the key or the decoy is wrong. In real use, no message would warn you: only the wallet address shows it. Fix it and try again.",
  "Bravo, c'est la phrase d'origine": "Well done, this is the original phrase",
  "En vrai, l'application ne peut pas te le confirmer : vérifie toujours l'adresse du portefeuille.": "In real use, the app can't confirm this for you: always check the wallet address.",
- "Ta copie est bonne. Passe à l'étape suivante.": "Your copy is good. Go to the next step."
+ "Ta copie est bonne. Passe à l'étape suivante.": "Your copy is good. Go to the next step.",
+ "Voir la démo": "Watch the demo",
+ "Pause": "Pause",
+ "Reprendre": "Resume",
+ "Rejouer": "Replay",
+ "Arrêter": "Stop",
+ "Fermer": "Close",
+ "Couper la voix": "Mute voice",
+ "Activer la voix": "Turn voice on",
+ "mauvaise clé": "wrong key",
+ "Code du coffre : 4729": "Safe code: 4729",
+ "Voici Cypher. Cette démo utilise une fausse phrase, et tout se passe sur ton appareil.": "This is Cypher. This demo uses a fake phrase, and everything happens on your device.",
+ "Ta phrase de récupération donne accès à tous tes fonds. Si quelqu'un trouve ton papier, il peut tout prendre.": "Your recovery phrase gives access to all your funds. If someone finds your paper, they can take everything.",
+ "Choisis une clé secrète. Cypher peut t'en proposer une, faite de sept mots tirés au hasard.": "Choose a secret key. Cypher can suggest one, made of seven random words.",
+ "Confirme la clé, puis crée le leurre.": "Confirm the key, then create the decoy.",
+ "Voici ton leurre. C'est une phrase valide : celui qui la trouve ouvre un portefeuille vide.": "Here is your decoy. It is a valid phrase: anyone who finds it opens an empty wallet.",
+ "Avant de t'y fier, contrôle ta copie : retape le leurre, ta clé et ta phrase d'origine.": "Before you rely on it, check your copy: retype the decoy, your key and your original phrase.",
+ "Tout concorde. En cas d'erreur de copie, Cypher t'indique le mot à corriger.": "Everything matches. If you miscopied a word, Cypher tells you which one to fix.",
+ "Un voleur essaie une mauvaise clé ? Il obtient une autre phrase valide. Rien ne lui dit que ce n'est pas la bonne.": "A thief tries a wrong key? They get another valid phrase. Nothing tells them it isn't the right one.",
+ "Avec la bonne clé, ta phrase d'origine revient.": "With the right key, your original phrase comes back.",
+ "Tu peux aussi découper ton leurre en trois parts. Deux suffisent pour le reconstituer, et une seule ne révèle rien.": "You can also split your decoy into three parts. Two are enough to rebuild it, and one alone reveals nothing.",
+ "Pour un mot de passe ou des codes de secours, la note secrète chiffre ton texte.": "For a password or backup codes, the secret note encrypts your text.",
+ "Sans la clé, cette note est illisible. Tu peux la garder où tu veux, mais pas avec la clé.": "Without the key, this note can't be read. You can keep it anywhere, but not with the key.",
+ "À toi d'essayer. Commence par l'entraînement, et passe en mode avion avant de saisir ta vraie phrase.": "Your turn. Start with the practice mode, and turn on airplane mode before you enter your real phrase."
 };
 const TITLE = { fr: 'Cypher | Coffre-fort hors ligne', en: 'Cypher | Offline vault' };
 function preferred() {
@@ -418,7 +459,7 @@ function setLanguage(next) {
     const button = document.getElementById('lang');
     button.textContent = ui === 'fr' ? 'English' : 'Français';
     button.lang = ui === 'fr' ? 'en' : 'fr';
-    for (const el of document.querySelectorAll('main *'))
+    for (const el of document.querySelectorAll('main *, #demo *'))
         for (const [prop, text] of Object.entries(el.said || {})) el[prop] = String(text);
 }
 /* ---------- Listes BIP-39 officielles (2048 mots chacune) ----------
@@ -634,7 +675,7 @@ const parse = s => plain(s).toLowerCase().replace(/[\d.,;:()\-]+/g, ' ').trim().
 const MIN_KEY = 12;
 const ACTIONS = { hide: t`Créer le leurre`, reveal: t`Retrouver l'original`, verify: t`Vérifier mon leurre` };
 let timer = 0, held = [], sheet = [];
-let training = null;
+let training = null, demo = null;
 const joining = () => mode() === 'share' && document.querySelector('input[name=share]:checked').value === 'join';
 const opening = () => mode() === 'note' && document.querySelector('input[name=note]:checked').value === 'open';
 const actionLabel = () => mode() === 'note' ? (opening() ? t`Déchiffrer la note` : t`Chiffrer la note`) : mode() !== 'share' ? ACTIONS[mode()] : joining() ? t`Ajouter cette part` : t`Découper la phrase`;
@@ -863,7 +904,7 @@ const randomKey = () => Array.from(crypto.getRandomValues(new Uint16Array(7)), n
 function showTraining() {
     const step = training ? training.step : 0, over = step > STEPS.length;
     $('training').hidden = !step;
-    $('trainStart').hidden = $('net').hidden = $('modeField').hidden = $('wipe').hidden = $('autoHint').hidden = !!step;
+    $('starters').hidden = $('net').hidden = $('modeField').hidden = $('wipe').hidden = $('autoHint').hidden = !!step;
     $('form').hidden = over;
     $('trainFill').hidden = over;
     $('seed').readOnly = step === 1;
@@ -933,8 +974,8 @@ function render(title, words, note, fail = false) {
     put($('resultNote'), note);
     $('result').hidden = false;
     $('resultTitle').focus();
-    /* Rien de secret à effacer pendant un entraînement. */
-    if (!training) timer = setTimeout(wipe, 5 * 60 * 1000);
+    /* Rien de secret à effacer pendant un entraînement ou une démo. */
+    if (!training && !demo) timer = setTimeout(wipe, 5 * 60 * 1000);
 }
 
 /* Recalcule le leurre attendu et le compare à celui saisi. La phrase d'origine
@@ -964,6 +1005,198 @@ async function verify(decoy, secret, legacy) {
     render(t`Ça ne concorde pas`, [], legacy
         ? t`Le leurre ne correspond pas à cette phrase avec cette clé. Vérifie d'abord la clé, puis la phrase d'origine.`
         : t`Le leurre ne correspond pas à cette phrase avec cette clé. Vérifie d'abord la clé, puis la phrase d'origine, ou coche la case CYPHER v1 si le leurre est ancien.`, true);
+}
+
+/* ---------- Démo automatique ----------
+   Joue le parcours dans les vrais onglets, avec une phrase tirée au hasard.
+   La page est inerte pendant ce temps : personne ne peut y taper un vrai secret. */
+const STOP = Symbol('stop');
+let voiceOn = true;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+/* Voix installées sur l'appareil seulement : les autres passent par Internet. */
+const localVoice = () => globalThis.speechSynthesis?.getVoices().find(v => v.localService && v.lang.toLowerCase().startsWith(ui));
+
+async function rest(ms) {
+    for (let left = ms; left > 0;) {
+        if (demo.stopped) throw STOP;
+        const from = performance.now();
+        await new Promise(r => setTimeout(r, Math.min(left, 50)));
+        if (!demo.paused) left -= performance.now() - from;
+    }
+    if (demo.stopped) throw STOP;
+}
+
+function speak(text) {
+    const voice = voiceOn && localVoice();
+    if (!voice) return null;
+    const line = { done: false, words: new SpeechSynthesisUtterance(text) };
+    line.words.voice = voice;
+    line.words.lang = voice.lang;
+    line.words.onend = line.words.onerror = () => { line.done = true; };
+    speechSynthesis.cancel();
+    speechSynthesis.speak(line.words);
+    return line;
+}
+
+/* Affiche et lit une explication pendant que l'action se joue. */
+async function tell(text, action) {
+    put($('demoText'), text);
+    $('demoBar').firstElementChild.style.width = `${++demo.scene / DEMO_SCENES * 100}%`;
+    const said = String(text), line = speak(said);
+    const reading = async () => {
+        await rest(1400 + said.length * 52);
+        /* Plafond de sécurité : certains navigateurs ne signalent pas la fin. */
+        for (let i = 0; line && !line.done && voiceOn && i < said.length; i++) await rest(100);
+    };
+    await Promise.all([reading(), action && action()]);
+}
+
+function aim(el, block = 'center') {
+    document.querySelectorAll('.aim').forEach(x => x.classList.remove('aim'));
+    if (!el) return;
+    el.classList.add('aim');
+    el.scrollIntoView({ block, behavior: calm.matches ? 'auto' : 'smooth' });
+}
+
+async function type(id, text, pace = 38) {
+    aim($(id));
+    await rest(500);
+    for (let i = calm.matches ? text.length : 1; i <= text.length; i++) {
+        $(id).value = text.slice(0, i);
+        $(id).dispatchEvent(new Event('input'));
+        await rest(pace);
+    }
+    if (id === 'seed' || id === 'original') checkSeed(true, id);
+    await rest(300);
+}
+
+async function press(el, target = el) {
+    aim(target);
+    await rest(700);
+    target.classList.add('press');
+    await rest(180);
+    target.classList.remove('press');
+    el.click();
+    await rest(250);
+}
+const openTab = value => { const input = document.querySelector(`input[value=${value}]`); return press(input, input.nextElementSibling); };
+
+async function compute() {
+    await press($('go'));
+    while ($('go').disabled) await rest(50);
+    if (!$('error').hidden) throw new Error($('error').textContent);
+    aim($('result'), 'start');
+    /* Laisse le temps de lire le résultat. */
+    await rest(2400);
+}
+
+const DEMO_SCENES = 13;
+async function playDemo() {
+    const shown = () => Array.from($('words').children, li => li.lastChild.textContent).join(' ');
+    const phrase = (await entropyToWords(crypto.getRandomValues(new Uint8Array(16)), ui === 'fr' ? FR : EN)).join(' ');
+    let key, decoy;
+    await tell(t`Voici Cypher. Cette démo utilise une fausse phrase, et tout se passe sur ton appareil.`);
+    await tell(t`Ta phrase de récupération donne accès à tous tes fonds. Si quelqu'un trouve ton papier, il peut tout prendre.`, () => type('seed', phrase));
+    await tell(t`Choisis une clé secrète. Cypher peut t'en proposer une, faite de sept mots tirés au hasard.`, async () => {
+        await press($('suggest'));
+        key = $('key').value;
+        aim($('key'));
+    });
+    await tell(t`Confirme la clé, puis crée le leurre.`, async () => { await type('confirm', key, 25); await compute(); decoy = shown(); });
+    await tell(t`Voici ton leurre. C'est une phrase valide : celui qui la trouve ouvre un portefeuille vide.`);
+    await tell(t`Avant de t'y fier, contrôle ta copie : retape le leurre, ta clé et ta phrase d'origine.`, async () => {
+        await openTab('verify');
+        $('key').value = '';
+        await type('seed', decoy, 18);
+        await type('key', key, 18);
+        await type('original', phrase, 18);
+        await compute();
+    });
+    await tell(t`Tout concorde. En cas d'erreur de copie, Cypher t'indique le mot à corriger.`);
+    await tell(t`Un voleur essaie une mauvaise clé ? Il obtient une autre phrase valide. Rien ne lui dit que ce n'est pas la bonne.`, async () => {
+        await openTab('reveal');
+        $('key').value = '';
+        await type('seed', decoy, 18);
+        await type('key', String(t`mauvaise clé`), 60);
+        await compute();
+    });
+    await tell(t`Avec la bonne clé, ta phrase d'origine revient.`, async () => {
+        await type('key', key, 18);
+        await compute();
+        if (shown() !== phrase) throw new Error('demo');
+    });
+    await tell(t`Tu peux aussi découper ton leurre en trois parts. Deux suffisent pour le reconstituer, et une seule ne révèle rien.`, async () => {
+        await openTab('share');
+        await type('seed', decoy, 18);
+        await compute();
+    });
+    await tell(t`Pour un mot de passe ou des codes de secours, la note secrète chiffre ton texte.`, async () => {
+        await openTab('note');
+        $('key').value = '';
+        await type('note', String(t`Code du coffre : 4729`), 60);
+        await type('key', key, 18);
+        await type('confirm', key, 18);
+        await compute();
+    });
+    await tell(t`Sans la clé, cette note est illisible. Tu peux la garder où tu veux, mais pas avec la clé.`);
+    aim(null);
+    scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
+    await tell(t`À toi d'essayer. Commence par l'entraînement, et passe en mode avion avant de saisir ta vraie phrase.`);
+}
+
+function demoButtons() {
+    put($('demoPause'), demo.over ? t`Rejouer` : demo.paused ? t`Reprendre` : t`Pause`);
+    put($('demoVoice'), voiceOn ? t`Couper la voix` : t`Activer la voix`);
+    put($('demoStop'), demo.over ? t`Fermer` : t`Arrêter`);
+    $('demoVoice').hidden = demo.over || !localVoice();
+}
+
+async function startDemo() {
+    if (demo) return;
+    wipe();
+    demo = { scene: 0, paused: false, stopped: false, over: false };
+    const root = document.documentElement, main = document.querySelector('main');
+    main.inert = true;
+    root.classList.add('demoing');
+    $('demo').hidden = false;
+    $('starters').hidden = $('net').hidden = true;
+    demoButtons();
+    $('demoPause').focus();
+    scrollTo(0, 0);
+    let again = false;
+    try {
+        await playDemo();
+        demo.over = true;
+        demoButtons();
+        await new Promise(r => { demo.leave = r; });
+        again = demo.again;
+    } catch (err) {
+        if (err !== STOP) console.error(err);
+        /* Un calcul lancé doit finir avant l'effacement, sinon il s'afficherait après. */
+        while ($('go').disabled) await new Promise(r => setTimeout(r, 50));
+    }
+    globalThis.speechSynthesis?.cancel();
+    aim(null);
+    document.querySelectorAll('.press').forEach(x => x.classList.remove('press'));
+    demo = null;
+    main.inert = false;
+    root.classList.remove('demoing');
+    $('demo').hidden = true;
+    $('demoBar').firstElementChild.style.width = '0';
+    $('starters').hidden = $('net').hidden = false;
+    wipe();
+    selectMode('hide');
+    setMode();
+    if (again) return startDemo();
+    scrollTo(0, 0);
+    $('demoStart').focus();
+}
+
+function stopDemo() {
+    if (!demo) return;
+    demo.stopped = true;
+    globalThis.speechSynthesis?.cancel();
+    if (demo.leave) demo.leave();
 }
 
 async function run() {
@@ -1044,6 +1277,23 @@ $('print').addEventListener('click', () => {
     addEventListener('afterprint', () => { document.title = TITLE[ui]; }, { once: true });
     print();
 });
+$('demoStart').addEventListener('click', startDemo);
+$('demoStop').addEventListener('click', stopDemo);
+$('demoPause').addEventListener('click', () => {
+    if (demo.over) { demo.again = true; return demo.leave(); }
+    demo.paused = !demo.paused;
+    if (globalThis.speechSynthesis) speechSynthesis[demo.paused ? 'pause' : 'resume']();
+    demoButtons();
+});
+$('demoVoice').addEventListener('click', () => {
+    voiceOn = !voiceOn;
+    if (!voiceOn) speechSynthesis.cancel();
+    demoButtons();
+});
+addEventListener('keydown', e => { if (e.key === 'Escape') stopDemo(); });
+/* La liste des voix arrive en différé dans certains navigateurs. */
+globalThis.speechSynthesis?.getVoices();
+globalThis.speechSynthesis?.addEventListener?.('voiceschanged', () => { if (demo) demoButtons(); });
 $('trainStart').addEventListener('click', startTraining);
 $('trainFill').addEventListener('click', fillForMe);
 $('trainQuit').addEventListener('click', () => { wipe(); $('trainStart').focus(); });
