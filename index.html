@@ -2,70 +2,82 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8skD6+TShcKg0rDo1D7jG3fjUKk9JPzOs1TEemYb6+Y=' 'sha256-CBGD2Xw+v0YU2f+tpopv3tNPFMe5X+PyS2ScL5KIaXk=' 'sha256-eqwihLaGHbK4YSYZ9bMjNfCIQxCHatSHwrjaWGt0fro=' 'wasm-unsafe-eval'; style-src 'sha256-n2SKcRNq8hHextZgp5+hT3OaWqRmwzbCTvIGJsuzc+w='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8skD6+TShcKg0rDo1D7jG3fjUKk9JPzOs1TEemYb6+Y=' 'sha256-CBGD2Xw+v0YU2f+tpopv3tNPFMe5X+PyS2ScL5KIaXk=' 'sha256-Mek+OpZPBdkbWgdyy6p6hSzbR9BNIJ6Mvwgqx0Goa8o=' 'wasm-unsafe-eval'; style-src 'sha256-SS/mVhd/JiUWBw/JruCT09JDZt5XsYapUeqh7PSWQbw='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Protège des phrases de récupération et des notes secrètes, hors ligne.">
 <title>Cypher | Coffre-fort hors ligne</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0d0d0d">
+<meta name="theme-color" content="#0b0d11">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root { --green:#00ff41; --bg:#0d0d0d; --panel:#141614; --line:#1f6b33; --text:#d9f5df; --muted:#8fb39a; --warn:#ffc247; --bad:#ff7b72; color-scheme:dark; }
+:root { --gold:#e9c46a; --bg:#0b0d11; --text:#f3f1ec; --muted:#b4b5bb; --edge:rgba(255,255,255,.14); --fill:rgba(255,255,255,.06); --well:rgba(0,0,0,.34); --good:#7fe0a8; --warn:#ffcf70; --bad:#ff9a91; color-scheme:dark; }
 * { box-sizing:border-box; }
 [hidden] { display:none !important; }
-body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 'Courier New',ui-monospace,monospace; padding:max(20px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom)); }
-main { max-width:760px; margin:0 auto; border:1px solid var(--line); padding:28px; }
-header { display:flex; align-items:center; gap:16px; padding-bottom:18px; border-bottom:1px solid var(--line); }
-header img { width:64px; height:64px; border-radius:8px; }
-h1 { margin:0; color:var(--green); font-size:1.7rem; letter-spacing:.18em; line-height:1.1; }
-header p { margin:6px 0 0; color:var(--muted); font-size:.9rem; }
-#net { margin:18px 0; padding:10px 12px; border:1px solid var(--line); font-size:.9rem; }
-#net.online { border-color:var(--warn); color:var(--warn); }
-fieldset { border:0; margin:0 0 22px; padding:0; display:grid; grid-template-columns:repeat(5,1fr); }
-#shareField, #noteMode { grid-template-columns:1fr 1fr; }
-legend { padding:0 0 8px; font-weight:bold; }
+body { margin:0; min-height:100vh; background:var(--bg); color:var(--text); font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; padding:max(32px,env(safe-area-inset-top)) 16px max(32px,env(safe-area-inset-bottom)); }
+/* Les lueurs que le verre laisse deviner. */
+body::before { content:''; position:fixed; inset:0; z-index:-1; background:
+  radial-gradient(38rem 30rem at 82% 4%,rgba(233,180,76,.34),transparent 70%),
+  radial-gradient(42rem 34rem at 8% 62%,rgba(70,118,170,.34),transparent 70%),
+  radial-gradient(30rem 26rem at 88% 96%,rgba(150,96,40,.28),transparent 70%); }
+main { max-width:680px; margin:0 auto; padding:32px; border:1px solid var(--edge); border-radius:28px; background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.04) 32%,rgba(255,255,255,.03) 70%,rgba(255,255,255,.08)),rgba(16,18,23,.58); -webkit-backdrop-filter:blur(28px) saturate(150%); backdrop-filter:blur(28px) saturate(150%); box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 0 0 1px rgba(255,255,255,.03),0 30px 80px rgba(0,0,0,.5); }
+header { display:flex; align-items:center; gap:16px; margin-bottom:24px; }
+header img { width:56px; height:56px; border-radius:16px; box-shadow:0 0 0 1px var(--edge),0 8px 20px rgba(0,0,0,.4); }
+h1 { margin:0; font-size:1.5rem; font-weight:600; letter-spacing:.14em; line-height:1.15; }
+header p { margin:4px 0 0; color:var(--muted); font-size:.9rem; }
+#lang { margin-left:auto; flex:none; }
+#net { margin:0 0 24px; font-size:.88rem; color:var(--muted); display:flex; gap:10px; align-items:baseline; }
+#net::before { content:''; flex:none; width:8px; height:8px; border-radius:50%; background:var(--good); }
+#net.online { color:var(--warn); } #net.online::before { background:var(--warn); }
+fieldset { border:0; margin:0 0 24px; padding:0; min-width:0; }
+legend, .field > label { display:block; padding:0; margin-bottom:8px; font-size:.92rem; font-weight:600; }
+.tabs { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; padding:4px; border-radius:16px; background:var(--well); box-shadow:inset 0 1px 3px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.07); }
+#shareField .tabs, #noteMode .tabs { grid-template-columns:1fr 1fr; }
 .mode { position:relative; }
 .mode input { position:absolute; opacity:0; inset:0; width:100%; height:100%; margin:0; cursor:pointer; }
-.mode span { display:flex; align-items:center; justify-content:center; text-align:center; min-height:48px; height:100%; padding:8px; border:1px solid var(--line); color:var(--muted); }
-.mode input:checked + span { background:var(--green); border-color:var(--green); color:#000; font-weight:bold; }
-.mode input:focus-visible + span { outline:2px solid #fff; outline-offset:2px; }
-.field { margin-bottom:20px; }
-.field > label { display:block; margin-bottom:8px; font-weight:bold; }
-.hint { margin:6px 0 0; font-size:.85rem; color:var(--muted); min-height:1.3em; }
-.hint.bad { color:var(--bad); } .hint.ok { color:var(--green); }
-textarea, select, .field input { width:100%; background:#000; color:var(--text); border:1px solid var(--line); padding:12px; font:inherit; border-radius:0; }
-textarea { resize:vertical; min-height:104px; }
-button { font:inherit; font-weight:bold; min-height:44px; padding:10px 16px; cursor:pointer; border:1px solid var(--line); background:transparent; color:var(--text); border-radius:0; }
-button:hover { border-color:var(--green); }
-button:disabled { opacity:.5; cursor:wait; }
-button.primary { width:100%; min-height:52px; background:var(--green); border-color:var(--green); color:#000; }
-button.primary:hover { background:#5cff86; }
-:is(button,input,select,textarea,summary):focus-visible { outline:2px solid #fff; outline-offset:2px; }
-.row { display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
-.check { display:flex; gap:10px; align-items:flex-start; font-size:.9rem; margin:0 0 20px; }
-.check input { width:20px; height:20px; margin:2px 0 0; flex:none; accent-color:var(--green); }
-#progress { margin:0 0 20px; }
-#error { margin:14px 0 0; padding:12px; border:1px solid var(--bad); color:var(--bad); }
-#result { margin-top:26px; padding-top:22px; border-top:1px solid var(--line); }
-h2 { margin:0 0 12px; font-size:1.05rem; color:var(--green); }
+.mode span { display:flex; align-items:center; justify-content:center; text-align:center; min-height:44px; height:100%; padding:6px 8px; border-radius:12px; color:var(--muted); font-size:.9rem; line-height:1.25; transition:background .2s,color .2s; }
+.mode:hover span { color:var(--text); }
+.mode input:checked + span { color:#fff; font-weight:600; background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.1)); box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 3px 10px rgba(0,0,0,.35); }
+.field { margin-bottom:22px; }
+.hint { margin:8px 0 0; font-size:.86rem; color:var(--muted); }
+.hint:empty { display:none; }
+.hint.bad { color:var(--bad); } .hint.ok { color:var(--good); }
+textarea, select, .field input { width:100%; min-height:48px; padding:12px 14px; font:inherit; color:var(--text); background:var(--well); border:1px solid var(--edge); border-radius:14px; }
+textarea, #key, #confirm { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+textarea { display:block; resize:vertical; min-height:104px; }
+::placeholder { color:#9496a0; opacity:1; }
+option { background:#1a1d24; }
+button { font:inherit; font-size:.92rem; font-weight:500; min-height:44px; padding:8px 16px; cursor:pointer; color:var(--text); border:1px solid var(--edge); border-radius:14px; background:var(--fill); box-shadow:inset 0 1px 0 rgba(255,255,255,.14); transition:background .2s; }
+button:hover { background:rgba(255,255,255,.13); }
+button:disabled { opacity:.55; cursor:wait; }
+button.primary { width:100%; min-height:54px; font-size:1rem; font-weight:650; color:#251a04; border-color:rgba(255,236,184,.7); background:linear-gradient(180deg,#fff0c4 0%,#f0cd78 46%,#dba945 54%,#edc872 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 10px 28px rgba(222,168,62,.24); }
+button.primary:hover { background:linear-gradient(180deg,#fff6dc 0%,#f6d88d 46%,#e5b655 54%,#f4d486 100%); }
+:is(button,input,select,textarea,summary):focus-visible, .mode input:focus-visible + span { outline:2px solid var(--gold); outline-offset:2px; }
+.row { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+.check { display:flex; gap:10px; align-items:flex-start; font-size:.92rem; margin:0 0 22px; }
+.check input { width:20px; height:20px; margin:1px 0 0; flex:none; accent-color:var(--gold); }
+#progress { margin:0 0 22px; }
+#error { margin:16px 0 0; padding:12px 16px; border-radius:14px; background:rgba(255,110,98,.12); color:var(--bad); }
+#result { margin-top:32px; }
+h2 { margin:0 0 14px; font-size:1.15rem; font-weight:600; color:var(--gold); outline-offset:4px; }
 #result.fail h2 { color:var(--bad); }
-.part { margin-bottom:22px; } h3 { margin:0 0 8px; font-size:1rem; }
-#words, .part ol { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; }
-#words li, .part li { background:var(--panel); padding:8px 10px; color:#fff; display:flex; gap:10px; }
-#words b, .part b { color:var(--muted); font-weight:normal; min-width:1.6em; text-align:right; }
-.note { background:var(--panel); padding:12px 14px; margin:14px 0 0; font-size:.9rem; }
-details { margin-top:26px; border-top:1px solid var(--line); padding-top:16px; font-size:.9rem; }
-summary { cursor:pointer; font-weight:bold; min-height:28px; }
-details li { margin-bottom:8px; }
+.part { margin-bottom:24px; } h3 { margin:0 0 8px; font-size:.95rem; font-weight:600; }
+#words, .part ol { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(138px,1fr)); gap:8px; }
+#words li, .part li { padding:10px 12px; display:flex; gap:8px; border-radius:12px; background:var(--fill); box-shadow:inset 0 1px 0 rgba(255,255,255,.12); font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+#words b, .part b { color:var(--muted); font-weight:normal; min-width:1.5em; text-align:right; }
+.note { margin:16px 0 0; font-size:.92rem; color:var(--text); }
+details { margin-top:28px; font-size:.92rem; color:var(--muted); }
+summary { cursor:pointer; padding:10px 0; font-weight:500; color:var(--text); border-radius:8px; }
+details ul { margin:4px 0 0; padding-left:20px; } details li { margin-bottom:8px; }
 #sheet { display:none; }
 @page { margin:0; }
 @media print {
   :root { color-scheme:light; }
-  body { background:#fff; color:#000; padding:0; }
+  body::before { display:none; }
+  body { background:#fff; min-height:0; color:#000; padding:0; }
   main { display:none; }
   #sheet { display:block; }
   .page { padding:16mm; break-after:page; }
@@ -78,7 +90,14 @@ details li { margin-bottom:8px; }
   .page pre { font:10pt/1.5 'Courier New',monospace; white-space:pre-wrap; overflow-wrap:anywhere; margin:0; }
   .page svg { display:block; width:60mm; height:60mm; margin-top:8mm; break-inside:avoid; }
 }
-@media (max-width:600px) { .mode span { font-size:.85rem; padding:8px 4px; } main { border:0; padding:4px; } #words, .part ol, fieldset { grid-template-columns:1fr 1fr; } .last { grid-column:1 / -1; } }
+@media (max-width:600px) {
+  body { padding-left:10px; padding-right:10px; padding-top:max(12px,env(safe-area-inset-top)); }
+  main { padding:20px 16px; border-radius:24px; }
+  header { flex-wrap:wrap; gap:10px; } h1 { font-size:1.3rem; letter-spacing:.08em; } #lang { padding:8px 12px; } header img { width:48px; height:48px; } header > div { display:contents; } header > div p { order:3; flex:1 0 100%; margin:0; }
+  #words, .part ol, .tabs { grid-template-columns:1fr 1fr; } .last { grid-column:1 / -1; }
+}
+@media (prefers-reduced-transparency:reduce) { main { background:#15181e; -webkit-backdrop-filter:none; backdrop-filter:none; } }
+@media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
 </style>
 </head>
 <body>
@@ -86,6 +105,7 @@ details li { margin-bottom:8px; }
   <header>
     <img src="icon-192.png" alt="">
     <div><h1>CYPHER</h1><p>Protège tes phrases de récupération et tes secrets, hors ligne.</p></div>
+    <button type="button" id="lang" lang="en">English</button>
   </header>
 
   <p id="net" role="status"></p>
@@ -93,23 +113,29 @@ details li { margin-bottom:8px; }
   <form id="form" autocomplete="off">
     <fieldset>
       <legend>Que veux-tu faire ?</legend>
+      <div class="tabs">
       <label class="mode"><input type="radio" name="mode" value="hide" checked><span>Créer un leurre</span></label>
       <label class="mode"><input type="radio" name="mode" value="reveal"><span>Retrouver l'original</span></label>
       <label class="mode"><input type="radio" name="mode" value="verify"><span>Vérifier</span></label>
       <label class="mode"><input type="radio" name="mode" value="share"><span>Partager</span></label>
       <label class="mode last"><input type="radio" name="mode" value="note"><span>Note secrète</span></label>
+      </div>
     </fieldset>
 
     <fieldset id="shareField" hidden>
       <legend>Partager en plusieurs parts</legend>
+      <div class="tabs">
       <label class="mode"><input type="radio" name="share" value="split" checked><span>Découper</span></label>
       <label class="mode"><input type="radio" name="share" value="join"><span>Reconstituer</span></label>
+      </div>
     </fieldset>
 
     <fieldset id="noteMode" hidden>
       <legend>Mots de passe, codes 2FA, texte libre</legend>
+      <div class="tabs">
       <label class="mode"><input type="radio" name="note" value="seal" checked><span>Chiffrer</span></label>
       <label class="mode"><input type="radio" name="note" value="open"><span>Déchiffrer</span></label>
+      </div>
     </fieldset>
 
     <div class="field" id="planField" hidden>
@@ -202,13 +228,172 @@ var uqr=(()=>{var p=Object.defineProperty;var H=Object.getOwnPropertyDescriptor;
 </script>
 <script>
 'use strict';
+/* ---------- Langue de l'interface ----------
+   Le texte source est en français. t`…` garde la phrase et ses valeurs ; la
+   traduction se fait à l'affichage, donc changer de langue n'efface rien. */
+const ENGLISH = {
+ "anglais": "English",
+ "français": "French",
+ "Protège tes phrases de récupération et tes secrets, hors ligne.": "Protect your recovery phrases and secrets, offline.",
+ "Que veux-tu faire ?": "What do you want to do?",
+ "Créer un leurre": "Create a decoy",
+ "Retrouver l'original": "Recover the original",
+ "Vérifier": "Verify",
+ "Partager": "Share",
+ "Note secrète": "Secret note",
+ "Partager en plusieurs parts": "Share as several parts",
+ "Découper": "Split",
+ "Reconstituer": "Rebuild",
+ "Mots de passe, codes 2FA, texte libre": "Passwords, 2FA codes, free text",
+ "Chiffrer": "Encrypt",
+ "Déchiffrer": "Decrypt",
+ "Nombre de parts": "Number of parts",
+ "3 parts, 2 suffisent": "3 parts, any 2 are enough",
+ "5 parts, 3 suffisent": "5 parts, any 3 are enough",
+ "7 parts, 4 suffisent": "7 parts, any 4 are enough",
+ "En dessous de ce nombre, les parts ne révèlent rien de la phrase. Pour plus de sécurité, découpe ton leurre : il faudra aussi ta clé.": "Fewer parts than that reveal nothing about the phrase. For extra safety, split your decoy: your key will be needed too.",
+ "Texte à protéger": "Text to protect",
+ "Phrase d'origine": "Original phrase",
+ "Clé secrète": "Secret key",
+ "Afficher la clé": "Show key",
+ "Masquer la clé": "Hide key",
+ "Proposer une clé solide": "Suggest a strong key",
+ "Confirme la clé": "Confirm the key",
+ "Ce leurre a été créé avec l'ancienne version (CYPHER v1)": "This decoy was made with the old version (CYPHER v1)",
+ "Créer le leurre": "Create the decoy",
+ "Vérifier mon leurre": "Verify my decoy",
+ "Déchiffrer la note": "Decrypt the note",
+ "Chiffrer la note": "Encrypt the note",
+ "Ajouter cette part": "Add this part",
+ "Découper la phrase": "Split the phrase",
+ "Calcul en cours…": "Working…",
+ "Copier": "Copy",
+ "Copié": "Copied",
+ "Copie impossible : sélectionne le texte": "Couldn't copy: select the text",
+ "Enregistrer en fichier": "Save as a file",
+ "Imprimer une fiche": "Print a sheet",
+ "Tout effacer": "Clear everything",
+ "Effacement automatique après 5 minutes.": "Clears automatically after 5 minutes.",
+ "À savoir avant de t'en servir": "Read this before you use it",
+ "Clé perdue = phrase ou note perdue. Personne ne peut la retrouver à ta place.": "Lose the key and you lose the phrase or note. Nobody can recover it for you.",
+ "Avec un leurre, une clé fausse donne aussi une phrase valide, sans message d'erreur. Vérifie toujours l'adresse du portefeuille obtenu.": "With a decoy, a wrong key also gives a valid phrase, with no error message. Always check the address of the wallet you get.",
+ "Fais un essai complet avec un portefeuille vide avant d'y confier des fonds.": "Do a full trial run with an empty wallet before trusting it with funds.",
+ "Une phrase tapée sur un appareil infecté est compromise. Utilise un appareil sain et coupé du réseau.": "A phrase typed on an infected device is compromised. Use a clean device that is disconnected from the network.",
+ "Ne change pas de version de l'application sans garder une copie de celle qui a créé ton leurre.": "Don't change versions of the app without keeping a copy of the one that made your decoy.",
+ "La vraie phrase, pour comparer": "The real phrase, to compare",
+ "{} caractères minimum. Plusieurs mots tirés au hasard valent mieux qu'un mot de passe court.": "At least {0} characters. Several random words are better than one short password.",
+ "Majuscules et accents comptent.": "Capital letters and accents matter.",
+ "{} parts, {} suffisent": "{0} parts, any {1} are enough",
+ "{} mots en {}, phrase valide": "{0} words in {1}, valid phrase",
+ "{} mots, mais la somme de contrôle est fausse": "{0} words, but the checksum is wrong",
+ "{} mots": "{0} words",
+ "1 mot": "1 word",
+ "12, 15, 18, 21 ou 24 mots, en français ou en anglais": "12, 15, 18, 21 or 24 words, in English or French",
+ "Appareil connecté au réseau. Passe en mode avion avant de saisir ta phrase.": "This device is online. Turn on airplane mode before you enter your phrase.",
+ "Aucun réseau détecté. Tu peux saisir ta phrase.": "No network detected. You can enter your phrase.",
+ "Ce leurre et cette clé redonnent exactement ta phrase d'origine.": "This decoy and this key give back exactly your original phrase.",
+ "Ce leurre v1 et cette clé correspondent à ta phrase. Recrée-le quand même avec cette version : le format v1 est fragile.": "This v1 decoy and this key match your phrase. Make a new one with this version anyway: the v1 format is weak.",
+ "Ce navigateur ne permet pas le chiffrement ici. Ouvre la page en HTTPS ou avec un navigateur récent.": "This browser doesn't allow encryption here. Open the page over HTTPS or in a recent browser.",
+ "Ce texte est lisible par tous. Efface-le après usage, et vide le presse-papiers si tu le copies.": "Anyone can read this text. Clear it after use, and empty the clipboard if you copy it.",
+ "Ce texte n'est pas une note Cypher. Il doit commencer par « {} ».": "This text isn't a Cypher note. It must start with “{0}”.",
+ "Cette note est trop longue pour un QR code : la fiche ne contiendra que le texte.": "This note is too long for a QR code: the sheet will contain only the text.",
+ "Cette part contient une erreur : un mot est mal copié ou l'ordre n'est pas le bon.": "This part has a mistake: a word was miscopied or the order is wrong.",
+ "Cette part vient d'un autre découpage. Utilise des parts du même lot.": "This part comes from a different split. Use parts from the same set.",
+ "Cette part vient d'une autre version de l'application.": "This part comes from a different version of the app.",
+ "Clé fausse, ou note modifiée ou incomplète.": "Wrong key, or the note was altered or is incomplete.",
+ "Clé trop courte : {} caractères minimum.": "Key too short: at least {0} characters.",
+ "Codes de secours, mot de passe, consignes…": "Backup codes, password, instructions…",
+ "Colle ta note chiffrée.": "Paste your encrypted note.",
+ "Erreur de copie dans le leurre": "Copying mistake in the decoy",
+ "La clé est bonne, mais corrige : {}.": "The key is right, but fix: {0}.",
+ "mot {}, « {} » au lieu de « {} »": "word {0}, “{1}” instead of “{2}”",
+ "Il faut {} parts du même lot pour reconstituer la phrase. À relire avec Cypher, onglet Partager.": "{0} parts from the same set are needed to rebuild the phrase. Read it with Cypher, Share tab.",
+ "Il faut 12, 15, 18, 21 ou 24 mots. Tu en as saisi {}.": "You need 12, 15, 18, 21 or 24 words. You entered {0}.",
+ "La fiche contient la note chiffrée et son QR code.": "The sheet contains the encrypted note and its QR code.",
+ "La fiche ne mentionne ni leurre ni Cypher. Dans la fenêtre d'impression, décoche « En-têtes et pieds de page ». N'écris jamais ta clé sur la fiche.": "The sheet mentions neither a decoy nor Cypher. In the print window, untick “Headers and footers”. Never write your key on the sheet.",
+ "La note chiffrée est abîmée ou incomplète.": "The encrypted note is damaged or incomplete.",
+ "La note chiffrée est incomplète.": "The encrypted note is incomplete.",
+ "La part {} est déjà ajoutée. Il en faut une autre.": "Part {0} has already been added. You need a different one.",
+ "La somme de contrôle est fausse : la clé est sans doute erronée, ou un mot a été mal recopié.": "The checksum is wrong: the key is probably wrong, or a word was miscopied.",
+ "La somme de contrôle est fausse : un mot est erroné ou l'ordre n'est pas le bon.": "The checksum is wrong: a word is incorrect or the order is wrong.",
+ "La somme de contrôle est fausse : un mot est erroné ou l'ordre n'est pas le bon. Si ce leurre vient de l'ancienne version, coche la case CYPHER v1.": "The checksum is wrong: a word is incorrect or the order is wrong. If this decoy comes from the old version, tick the CYPHER v1 box.",
+ "La somme de contrôle est juste. Vérifie l'adresse du portefeuille, puis recrée un leurre avec cette version : le format v1 est fragile.": "The checksum is right. Check the wallet address, then make a new decoy with this version: the v1 format is weak.",
+ "La vérification automatique a échoué. Ne note rien et recharge la page.": "The automatic check failed. Don't write anything down, and reload the page.",
+ "La vérification automatique a échoué. Recharge la page.": "The automatic check failed. Reload the page.",
+ "Le leurre a {} mots et la phrase d'origine {}. Ils doivent en avoir autant.": "The decoy has {0} words and the original phrase has {1}. They must have the same number.",
+ "Le leurre et la phrase d'origine ne sont pas dans la même langue. Un leurre garde toujours la langue de la phrase.": "The decoy and the original phrase are not in the same language. A decoy always keeps the language of the phrase.",
+ "Le leurre ne correspond pas à cette phrase avec cette clé. Vérifie d'abord la clé, puis la phrase d'origine.": "The decoy doesn't match this phrase with this key. Check the key first, then the original phrase.",
+ "Le leurre ne correspond pas à cette phrase avec cette clé. Vérifie d'abord la clé, puis la phrase d'origine, ou coche la case CYPHER v1 si le leurre est ancien.": "The decoy doesn't match this phrase with this key. Check the key first, then the original phrase, or tick the CYPHER v1 box if the decoy is old.",
+ "Les deux clés ne sont pas identiques.": "The two keys don't match.",
+ "Les mots d'une seule part": "The words of a single part",
+ "Mot {} inconnu en {} : « {} ».": "Word {0} isn't in the {1} list: “{2}”.",
+ "Mot {} inconnu en {} : « {} ». Tu voulais dire « {} » ?": "Word {0} isn't in the {1} list: “{2}”. Did you mean “{3}”?",
+ "Note cette clé à part du leurre, puis retape-la ci-dessous.": "Write this key down, away from what it protects, then type it again below.",
+ "Note chiffrée": "Encrypted note",
+ "Note déchiffrée": "Decrypted note",
+ "Part {} sur {}": "Part {0} of {1}",
+ "Parts déjà ajoutées : {}. Il en manque {}.": "Parts added so far: {0}. Still needed: {1}.",
+ "Phrase d'origine : la somme de contrôle est fausse. Un mot est erroné ou l'ordre n'est pas le bon.": "Original phrase: the checksum is wrong. A word is incorrect or the order is wrong.",
+ "Phrase d'origine. {}": "Original phrase. {0}",
+ "Phrase de récupération": "Recovery phrase",
+ "Phrase leurre": "Decoy phrase",
+ "Phrase lue au format v1": "Phrase read from the v1 format",
+ "Phrase obtenue": "Resulting phrase",
+ "Phrase reconstituée": "Rebuilt phrase",
+ "Phrase à découper": "Phrase to split",
+ "Plusieurs lectures sont possibles à cause d'un défaut de la v1. Vérifie l'adresse du portefeuille.": "Several readings are possible because of a flaw in v1. Check the wallet address.",
+ "Recopie chaque part sur une feuille à part, avec son numéro, et range-les dans des lieux différents. Teste ensuite « Reconstituer » avec {} feuilles avant de t'y fier.": "Copy each part onto its own sheet, with its number, and keep them in different places. Then test “Rebuild” with {0} sheets before relying on it.",
+ "Relecture automatique réussie. Avant d'effacer quoi que ce soit, refais l'essai toi-même depuis ta copie papier avec l'onglet « Vérifier ».": "Automatic check passed. Before you erase anything, test it yourself from your paper copy in the “Verify” tab.",
+ "Relecture automatique réussie. Tu peux garder ce texte où tu veux, mais pas avec la clé. Sans la clé, il est illisible.": "Automatic check passed. You can keep this text anywhere, but not with the key. Without the key, it can't be read.",
+ "Saisis ta clé secrète.": "Enter your secret key.",
+ "Saisis ta phrase d'origine pour comparer.": "Enter your original phrase to compare.",
+ "Saisis ta phrase.": "Enter your phrase.",
+ "Texte trop long : {} caractères maximum.": "Text too long: {0} characters at most.",
+ "Ton leurre, à noter dans l'ordre": "Your decoy, to write down in order",
+ "Tout concorde": "Everything matches",
+ "Une clé fausse donne aussi une phrase valide. Vérifie que l'adresse du portefeuille est bien la tienne.": "A wrong key also gives a valid phrase. Check that the wallet address is really yours.",
+ "Une page par part. Attention : une imprimante peut garder une copie de toutes les parts. Recopie-les à la main si tu n'es pas sûr d'elle.": "One page per part. Warning: a printer may keep a copy of every part. Copy them by hand if you don't trust it.",
+ "Une part": "One part",
+ "Une part compte 19, 22, 25, 28 ou 31 mots. Tu en as saisi {}.": "A part has 19, 22, 25, 28 or 31 words. You entered {0}.",
+ "Vérifie l'adresse du portefeuille. Si tu avais découpé un leurre, passe ensuite par « Retrouver l'original » avec ta clé.": "Check the wallet address. If you had split a decoy, then use “Recover the original” with your key.",
+ "À relire avec Cypher, onglet Note secrète.": "Read it with Cypher, Secret note tab.",
+ "Ça ne concorde pas": "It doesn't match",
+ "Écris le texte à protéger.": "Write the text to protect."
+};
+const TITLE = { fr: 'Cypher | Coffre-fort hors ligne', en: 'Cypher | Offline vault' };
+function preferred() {
+    try { const saved = localStorage.getItem('cypher-lang'); if (saved) return saved === 'fr' ? 'fr' : 'en'; } catch { /* Stockage refusé. */ }
+    return /^fr/i.test(navigator.language) ? 'fr' : 'en';
+}
+let ui = preferred();
+function say() {
+    if (ui === 'en' && this.key in ENGLISH) return ENGLISH[this.key].replace(/\{(\d)\}/g, (_, i) => String(this.vals[i]));
+    return this.key.split('{}').reduce((out, piece, i) => out + String(this.vals[i - 1]) + piece);
+}
+const t = (strings, ...vals) => ({ key: strings.join('{}'), vals, toString: say });
+const listOf = items => ({ toString: () => items.join(ui === 'en' ? '; ' : ' ; ') });
+const fail = said => Object.assign(new Error(String(said)), { said });
+function put(el, text, prop = 'textContent') {
+    el.said = { ...el.said, [prop]: text };
+    el[prop] = String(text);
+}
+function setLanguage(next) {
+    ui = next;
+    document.documentElement.lang = ui;
+    document.title = TITLE[ui];
+    const button = document.getElementById('lang');
+    button.textContent = ui === 'fr' ? 'English' : 'Français';
+    button.lang = ui === 'fr' ? 'en' : 'fr';
+    for (const el of document.querySelectorAll('main *'))
+        for (const [prop, text] of Object.entries(el.said || {})) el[prop] = String(text);
+}
 /* ---------- Listes BIP-39 officielles (2048 mots chacune) ----------
    Le portefeuille dépend du texte exact de la phrase : la traduire dans l'autre
    langue ouvrirait un AUTRE portefeuille. Une phrase garde donc toujours sa langue. */
 const plain = s => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
 const language = (name, part, words) => ({ name, part, words, index: new Map(words.map((w, i) => [plain(w), i])) });
-const EN = language('anglais', 1, 'abandon ability able about above absent absorb abstract absurd abuse access accident account accuse achieve acid acoustic acquire across act action actor actress actual adapt add addict address adjust admit adult advance advice aerobic affair afford afraid again age agent agree ahead aim air airport aisle alarm album alcohol alert alien all alley allow almost alone alpha already also alter always amateur amazing among amount amused analyst anchor ancient anger angle angry animal ankle announce annual another answer antenna antique anxiety any apart apology appear apple approve april arch arctic area arena argue arm armed armor army around arrange arrest arrive arrow art artefact artist artwork ask aspect assault asset assist assume asthma athlete atom attack attend attitude attract auction audit august aunt author auto autumn average avocado avoid awake aware away awesome awful awkward axis baby bachelor bacon badge bag balance balcony ball bamboo banana banner bar barely bargain barrel base basic basket battle beach bean beauty because become beef before begin behave behind believe below belt bench benefit best betray better between beyond bicycle bid bike bind biology bird birth bitter black blade blame blanket blast bleak bless blind blood blossom blouse blue blur blush board boat body boil bomb bone bonus book boost border boring borrow boss bottom bounce box boy bracket brain brand brass brave bread breeze brick bridge brief bright bring brisk broccoli broken bronze broom brother brown brush bubble buddy budget buffalo build bulb bulk bullet bundle bunker burden burger burst bus business busy butter buyer buzz cabbage cabin cable cactus cage cake call calm camera camp can canal cancel candy cannon canoe canvas canyon capable capital captain car carbon card cargo carpet carry cart case cash casino castle casual cat catalog catch category cattle caught cause caution cave ceiling celery cement census century cereal certain chair chalk champion change chaos chapter charge chase chat cheap check cheese chef cherry chest chicken chief child chimney choice choose chronic chuckle chunk churn cigar cinnamon circle citizen city civil claim clap clarify claw clay clean clerk clever click client cliff climb clinic clip clock clog close cloth cloud clown club clump cluster clutch coach coast coconut code coffee coil coin collect color column combine come comfort comic common company concert conduct confirm congress connect consider control convince cook cool copper copy coral core corn correct cost cotton couch country couple course cousin cover coyote crack cradle craft cram crane crash crater crawl crazy cream credit creek crew cricket crime crisp critic crop cross crouch crowd crucial cruel cruise crumble crunch crush cry crystal cube culture cup cupboard curious current curtain curve cushion custom cute cycle dad damage damp dance danger daring dash daughter dawn day deal debate debris decade december decide decline decorate decrease deer defense define defy degree delay deliver demand demise denial dentist deny depart depend deposit depth deputy derive describe desert design desk despair destroy detail detect develop device devote diagram dial diamond diary dice diesel diet differ digital dignity dilemma dinner dinosaur direct dirt disagree discover disease dish dismiss disorder display distance divert divide divorce dizzy doctor document dog doll dolphin domain donate donkey donor door dose double dove draft dragon drama drastic draw dream dress drift drill drink drip drive drop drum dry duck dumb dune during dust dutch duty dwarf dynamic eager eagle early earn earth easily east easy echo ecology economy edge edit educate effort egg eight either elbow elder electric elegant element elephant elevator elite else embark embody embrace emerge emotion employ empower empty enable enact end endless endorse enemy energy enforce engage engine enhance enjoy enlist enough enrich enroll ensure enter entire entry envelope episode equal equip era erase erode erosion error erupt escape essay essence estate eternal ethics evidence evil evoke evolve exact example excess exchange excite exclude excuse execute exercise exhaust exhibit exile exist exit exotic expand expect expire explain expose express extend extra eye eyebrow fabric face faculty fade faint faith fall false fame family famous fan fancy fantasy farm fashion fat fatal father fatigue fault favorite feature february federal fee feed feel female fence festival fetch fever few fiber fiction field figure file film filter final find fine finger finish fire firm first fiscal fish fit fitness fix flag flame flash flat flavor flee flight flip float flock floor flower fluid flush fly foam focus fog foil fold follow food foot force forest forget fork fortune forum forward fossil foster found fox fragile frame frequent fresh friend fringe frog front frost frown frozen fruit fuel fun funny furnace fury future gadget gain galaxy gallery game gap garage garbage garden garlic garment gas gasp gate gather gauge gaze general genius genre gentle genuine gesture ghost giant gift giggle ginger giraffe girl give glad glance glare glass glide glimpse globe gloom glory glove glow glue goat goddess gold good goose gorilla gospel gossip govern gown grab grace grain grant grape grass gravity great green grid grief grit grocery group grow grunt guard guess guide guilt guitar gun gym habit hair half hammer hamster hand happy harbor hard harsh harvest hat have hawk hazard head health heart heavy hedgehog height hello helmet help hen hero hidden high hill hint hip hire history hobby hockey hold hole holiday hollow home honey hood hope horn horror horse hospital host hotel hour hover hub huge human humble humor hundred hungry hunt hurdle hurry hurt husband hybrid ice icon idea identify idle ignore ill illegal illness image imitate immense immune impact impose improve impulse inch include income increase index indicate indoor industry infant inflict inform inhale inherit initial inject injury inmate inner innocent input inquiry insane insect inside inspire install intact interest into invest invite involve iron island isolate issue item ivory jacket jaguar jar jazz jealous jeans jelly jewel job join joke journey joy judge juice jump jungle junior junk just kangaroo keen keep ketchup key kick kid kidney kind kingdom kiss kit kitchen kite kitten kiwi knee knife knock know lab label labor ladder lady lake lamp language laptop large later latin laugh laundry lava law lawn lawsuit layer lazy leader leaf learn leave lecture left leg legal legend leisure lemon lend length lens leopard lesson letter level liar liberty library license life lift light like limb limit link lion liquid list little live lizard load loan lobster local lock logic lonely long loop lottery loud lounge love loyal lucky luggage lumber lunar lunch luxury lyrics machine mad magic magnet maid mail main major make mammal man manage mandate mango mansion manual maple marble march margin marine market marriage mask mass master match material math matrix matter maximum maze meadow mean measure meat mechanic medal media melody melt member memory mention menu mercy merge merit merry mesh message metal method middle midnight milk million mimic mind minimum minor minute miracle mirror misery miss mistake mix mixed mixture mobile model modify mom moment monitor monkey monster month moon moral more morning mosquito mother motion motor mountain mouse move movie much muffin mule multiply muscle museum mushroom music must mutual myself mystery myth naive name napkin narrow nasty nation nature near neck need negative neglect neither nephew nerve nest net network neutral never news next nice night noble noise nominee noodle normal north nose notable note nothing notice novel now nuclear number nurse nut oak obey object oblige obscure observe obtain obvious occur ocean october odor off offer office often oil okay old olive olympic omit once one onion online only open opera opinion oppose option orange orbit orchard order ordinary organ orient original orphan ostrich other outdoor outer output outside oval oven over own owner oxygen oyster ozone pact paddle page pair palace palm panda panel panic panther paper parade parent park parrot party pass patch path patient patrol pattern pause pave payment peace peanut pear peasant pelican pen penalty pencil people pepper perfect permit person pet phone photo phrase physical piano picnic picture piece pig pigeon pill pilot pink pioneer pipe pistol pitch pizza place planet plastic plate play please pledge pluck plug plunge poem poet point polar pole police pond pony pool popular portion position possible post potato pottery poverty powder power practice praise predict prefer prepare present pretty prevent price pride primary print priority prison private prize problem process produce profit program project promote proof property prosper protect proud provide public pudding pull pulp pulse pumpkin punch pupil puppy purchase purity purpose purse push put puzzle pyramid quality quantum quarter question quick quit quiz quote rabbit raccoon race rack radar radio rail rain raise rally ramp ranch random range rapid rare rate rather raven raw razor ready real reason rebel rebuild recall receive recipe record recycle reduce reflect reform refuse region regret regular reject relax release relief rely remain remember remind remove render renew rent reopen repair repeat replace report require rescue resemble resist resource response result retire retreat return reunion reveal review reward rhythm rib ribbon rice rich ride ridge rifle right rigid ring riot ripple risk ritual rival river road roast robot robust rocket romance roof rookie room rose rotate rough round route royal rubber rude rug rule run runway rural sad saddle sadness safe sail salad salmon salon salt salute same sample sand satisfy satoshi sauce sausage save say scale scan scare scatter scene scheme school science scissors scorpion scout scrap screen script scrub sea search season seat second secret section security seed seek segment select sell seminar senior sense sentence series service session settle setup seven shadow shaft shallow share shed shell sheriff shield shift shine ship shiver shock shoe shoot shop short shoulder shove shrimp shrug shuffle shy sibling sick side siege sight sign silent silk silly silver similar simple since sing siren sister situate six size skate sketch ski skill skin skirt skull slab slam sleep slender slice slide slight slim slogan slot slow slush small smart smile smoke smooth snack snake snap sniff snow soap soccer social sock soda soft solar soldier solid solution solve someone song soon sorry sort soul sound soup source south space spare spatial spawn speak special speed spell spend sphere spice spider spike spin spirit split spoil sponsor spoon sport spot spray spread spring spy square squeeze squirrel stable stadium staff stage stairs stamp stand start state stay steak steel stem step stereo stick still sting stock stomach stone stool story stove strategy street strike strong struggle student stuff stumble style subject submit subway success such sudden suffer sugar suggest suit summer sun sunny sunset super supply supreme sure surface surge surprise surround survey suspect sustain swallow swamp swap swarm swear sweet swift swim swing switch sword symbol symptom syrup system table tackle tag tail talent talk tank tape target task taste tattoo taxi teach team tell ten tenant tennis tent term test text thank that theme then theory there they thing this thought three thrive throw thumb thunder ticket tide tiger tilt timber time tiny tip tired tissue title toast tobacco today toddler toe together toilet token tomato tomorrow tone tongue tonight tool tooth top topic topple torch tornado tortoise toss total tourist toward tower town toy track trade traffic tragic train transfer trap trash travel tray treat tree trend trial tribe trick trigger trim trip trophy trouble truck true truly trumpet trust truth try tube tuition tumble tuna tunnel turkey turn turtle twelve twenty twice twin twist two type typical ugly umbrella unable unaware uncle uncover under undo unfair unfold unhappy uniform unique unit universe unknown unlock until unusual unveil update upgrade uphold upon upper upset urban urge usage use used useful useless usual utility vacant vacuum vague valid valley valve van vanish vapor various vast vault vehicle velvet vendor venture venue verb verify version very vessel veteran viable vibrant vicious victory video view village vintage violin virtual virus visa visit visual vital vivid vocal voice void volcano volume vote voyage wage wagon wait walk wall walnut want warfare warm warrior wash wasp waste water wave way wealth weapon wear weasel weather web wedding weekend weird welcome west wet whale what wheat wheel when where whip whisper wide width wife wild will win window wine wing wink winner winter wire wisdom wise wish witness wolf woman wonder wood wool word work world worry worth wrap wreck wrestle wrist write wrong yard year yellow you young youth zebra zero zone zoo'.split(' '));
-const FR = language('français', 2, 'abaisser abandon abdiquer abeille abolir aborder aboutir aboyer abrasif abreuver abriter abroger abrupt absence absolu absurde abusif abyssal académie acajou acarien accabler accepter acclamer accolade accroche accuser acerbe achat acheter aciduler acier acompte acquérir acronyme acteur actif actuel adepte adéquat adhésif adjectif adjuger admettre admirer adopter adorer adoucir adresse adroit adulte adverbe aérer aéronef affaire affecter affiche affreux affubler agacer agencer agile agiter agrafer agréable agrume aider aiguille ailier aimable aisance ajouter ajuster alarmer alchimie alerte algèbre algue aliéner aliment alléger alliage allouer allumer alourdir alpaga altesse alvéole amateur ambigu ambre aménager amertume amidon amiral amorcer amour amovible amphibie ampleur amusant analyse anaphore anarchie anatomie ancien anéantir angle angoisse anguleux animal annexer annonce annuel anodin anomalie anonyme anormal antenne antidote anxieux apaiser apéritif aplanir apologie appareil appeler apporter appuyer aquarium aqueduc arbitre arbuste ardeur ardoise argent arlequin armature armement armoire armure arpenter arracher arriver arroser arsenic artériel article aspect asphalte aspirer assaut asservir assiette associer assurer asticot astre astuce atelier atome atrium atroce attaque attentif attirer attraper aubaine auberge audace audible augurer aurore automne autruche avaler avancer avarice avenir averse aveugle aviateur avide avion aviser avoine avouer avril axial axiome badge bafouer bagage baguette baignade balancer balcon baleine balisage bambin bancaire bandage banlieue bannière banquier barbier baril baron barque barrage bassin bastion bataille bateau batterie baudrier bavarder belette bélier belote bénéfice berceau berger berline bermuda besace besogne bétail beurre biberon bicycle bidule bijou bilan bilingue billard binaire biologie biopsie biotype biscuit bison bistouri bitume bizarre blafard blague blanchir blessant blinder blond bloquer blouson bobard bobine boire boiser bolide bonbon bondir bonheur bonifier bonus bordure borne botte boucle boueux bougie boulon bouquin bourse boussole boutique boxeur branche brasier brave brebis brèche breuvage bricoler brigade brillant brioche brique brochure broder bronzer brousse broyeur brume brusque brutal bruyant buffle buisson bulletin bureau burin bustier butiner butoir buvable buvette cabanon cabine cachette cadeau cadre caféine caillou caisson calculer calepin calibre calmer calomnie calvaire camarade caméra camion campagne canal caneton canon cantine canular capable caporal caprice capsule capter capuche carabine carbone caresser caribou carnage carotte carreau carton cascade casier casque cassure causer caution cavalier caverne caviar cédille ceinture céleste cellule cendrier censurer central cercle cérébral cerise cerner cerveau cesser chagrin chaise chaleur chambre chance chapitre charbon chasseur chaton chausson chavirer chemise chenille chéquier chercher cheval chien chiffre chignon chimère chiot chlorure chocolat choisir chose chouette chrome chute cigare cigogne cimenter cinéma cintrer circuler cirer cirque citerne citoyen citron civil clairon clameur claquer classe clavier client cligner climat clivage cloche clonage cloporte cobalt cobra cocasse cocotier coder codifier coffre cogner cohésion coiffer coincer colère colibri colline colmater colonel combat comédie commande compact concert conduire confier congeler connoter consonne contact convexe copain copie corail corbeau cordage corniche corpus correct cortège cosmique costume coton coude coupure courage couteau couvrir coyote crabe crainte cravate crayon créature créditer crémeux creuser crevette cribler crier cristal critère croire croquer crotale crucial cruel crypter cubique cueillir cuillère cuisine cuivre culminer cultiver cumuler cupide curatif curseur cyanure cycle cylindre cynique daigner damier danger danseur dauphin débattre débiter déborder débrider débutant décaler décembre déchirer décider déclarer décorer décrire décupler dédale déductif déesse défensif défiler défrayer dégager dégivrer déglutir dégrafer déjeuner délice déloger demander demeurer démolir dénicher dénouer dentelle dénuder départ dépenser déphaser déplacer déposer déranger dérober désastre descente désert désigner désobéir dessiner destrier détacher détester détourer détresse devancer devenir deviner devoir diable dialogue diamant dicter différer digérer digital digne diluer dimanche diminuer dioxyde directif diriger discuter disposer dissiper distance divertir diviser docile docteur dogme doigt domaine domicile dompter donateur donjon donner dopamine dortoir dorure dosage doseur dossier dotation douanier double douceur douter doyen dragon draper dresser dribbler droiture duperie duplexe durable durcir dynastie éblouir écarter écharpe échelle éclairer éclipse éclore écluse école économie écorce écouter écraser écrémer écrivain écrou écume écureuil édifier éduquer effacer effectif effigie effort effrayer effusion égaliser égarer éjecter élaborer élargir électron élégant éléphant élève éligible élitisme éloge élucider éluder emballer embellir embryon émeraude émission emmener émotion émouvoir empereur employer emporter emprise émulsion encadrer enchère enclave encoche endiguer endosser endroit enduire énergie enfance enfermer enfouir engager engin englober énigme enjamber enjeu enlever ennemi ennuyeux enrichir enrobage enseigne entasser entendre entier entourer entraver énumérer envahir enviable envoyer enzyme éolien épaissir épargne épatant épaule épicerie épidémie épier épilogue épine épisode épitaphe époque épreuve éprouver épuisant équerre équipe ériger érosion erreur éruption escalier espadon espèce espiègle espoir esprit esquiver essayer essence essieu essorer estime estomac estrade étagère étaler étanche étatique éteindre étendoir éternel éthanol éthique ethnie étirer étoffer étoile étonnant étourdir étrange étroit étude euphorie évaluer évasion éventail évidence éviter évolutif évoquer exact exagérer exaucer exceller excitant exclusif excuse exécuter exemple exercer exhaler exhorter exigence exiler exister exotique expédier explorer exposer exprimer exquis extensif extraire exulter fable fabuleux facette facile facture faiblir falaise fameux famille farceur farfelu farine farouche fasciner fatal fatigue faucon fautif faveur favori fébrile féconder fédérer félin femme fémur fendoir féodal fermer féroce ferveur festival feuille feutre février fiasco ficeler fictif fidèle figure filature filetage filière filleul filmer filou filtrer financer finir fiole firme fissure fixer flairer flamme flasque flatteur fléau flèche fleur flexion flocon flore fluctuer fluide fluvial folie fonderie fongible fontaine forcer forgeron formuler fortune fossile foudre fougère fouiller foulure fourmi fragile fraise franchir frapper frayeur frégate freiner frelon frémir frénésie frère friable friction frisson frivole froid fromage frontal frotter fruit fugitif fuite fureur furieux furtif fusion futur gagner galaxie galerie gambader garantir gardien garnir garrigue gazelle gazon géant gélatine gélule gendarme général génie genou gentil géologie géomètre géranium germe gestuel geyser gibier gicler girafe givre glace glaive glisser globe gloire glorieux golfeur gomme gonfler gorge gorille goudron gouffre goulot goupille gourmand goutte graduel graffiti graine grand grappin gratuit gravir grenat griffure griller grimper grogner gronder grotte groupe gruger grutier gruyère guépard guerrier guide guimauve guitare gustatif gymnaste gyrostat habitude hachoir halte hameau hangar hanneton haricot harmonie harpon hasard hélium hématome herbe hérisson hermine héron hésiter heureux hiberner hibou hilarant histoire hiver homard hommage homogène honneur honorer honteux horde horizon horloge hormone horrible houleux housse hublot huileux humain humble humide humour hurler hydromel hygiène hymne hypnose idylle ignorer iguane illicite illusion image imbiber imiter immense immobile immuable impact impérial implorer imposer imprimer imputer incarner incendie incident incliner incolore indexer indice inductif inédit ineptie inexact infini infliger informer infusion ingérer inhaler inhiber injecter injure innocent inoculer inonder inscrire insecte insigne insolite inspirer instinct insulter intact intense intime intrigue intuitif inutile invasion inventer inviter invoquer ironique irradier irréel irriter isoler ivoire ivresse jaguar jaillir jambe janvier jardin jauger jaune javelot jetable jeton jeudi jeunesse joindre joncher jongler joueur jouissif journal jovial joyau joyeux jubiler jugement junior jupon juriste justice juteux juvénile kayak kimono kiosque label labial labourer lacérer lactose lagune laine laisser laitier lambeau lamelle lampe lanceur langage lanterne lapin largeur larme laurier lavabo lavoir lecture légal léger légume lessive lettre levier lexique lézard liasse libérer libre licence licorne liège lièvre ligature ligoter ligue limer limite limonade limpide linéaire lingot lionceau liquide lisière lister lithium litige littoral livreur logique lointain loisir lombric loterie louer lourd loutre louve loyal lubie lucide lucratif lueur lugubre luisant lumière lunaire lundi luron lutter luxueux machine magasin magenta magique maigre maillon maintien mairie maison majorer malaxer maléfice malheur malice mallette mammouth mandater maniable manquant manteau manuel marathon marbre marchand mardi maritime marqueur marron marteler mascotte massif matériel matière matraque maudire maussade mauve maximal méchant méconnu médaille médecin méditer méduse meilleur mélange mélodie membre mémoire menacer mener menhir mensonge mentor mercredi mérite merle messager mesure métal météore méthode métier meuble miauler microbe miette mignon migrer milieu million mimique mince minéral minimal minorer minute miracle miroiter missile mixte mobile moderne moelleux mondial moniteur monnaie monotone monstre montagne monument moqueur morceau morsure mortier moteur motif mouche moufle moulin mousson mouton mouvant multiple munition muraille murène murmure muscle muséum musicien mutation muter mutuel myriade myrtille mystère mythique nageur nappe narquois narrer natation nation nature naufrage nautique navire nébuleux nectar néfaste négation négliger négocier neige nerveux nettoyer neurone neutron neveu niche nickel nitrate niveau noble nocif nocturne noirceur noisette nomade nombreux nommer normatif notable notifier notoire nourrir nouveau novateur novembre novice nuage nuancer nuire nuisible numéro nuptial nuque nutritif obéir objectif obliger obscur observer obstacle obtenir obturer occasion occuper océan octobre octroyer octupler oculaire odeur odorant offenser officier offrir ogive oiseau oisillon olfactif olivier ombrage omettre onctueux onduler onéreux onirique opale opaque opérer opinion opportun opprimer opter optique orageux orange orbite ordonner oreille organe orgueil orifice ornement orque ortie osciller osmose ossature otarie ouragan ourson outil outrager ouvrage ovation oxyde oxygène ozone paisible palace palmarès palourde palper panache panda pangolin paniquer panneau panorama pantalon papaye papier papoter papyrus paradoxe parcelle paresse parfumer parler parole parrain parsemer partager parure parvenir passion pastèque paternel patience patron pavillon pavoiser payer paysage peigne peintre pelage pélican pelle pelouse peluche pendule pénétrer pénible pensif pénurie pépite péplum perdrix perforer période permuter perplexe persil perte peser pétale petit pétrir peuple pharaon phobie phoque photon phrase physique piano pictural pièce pierre pieuvre pilote pinceau pipette piquer pirogue piscine piston pivoter pixel pizza placard plafond plaisir planer plaque plastron plateau pleurer plexus pliage plomb plonger pluie plumage pochette poésie poète pointe poirier poisson poivre polaire policier pollen polygone pommade pompier ponctuel pondérer poney portique position posséder posture potager poteau potion pouce poulain poumon pourpre poussin pouvoir prairie pratique précieux prédire préfixe prélude prénom présence prétexte prévoir primitif prince prison priver problème procéder prodige profond progrès proie projeter prologue promener propre prospère protéger prouesse proverbe prudence pruneau psychose public puceron puiser pulpe pulsar punaise punitif pupitre purifier puzzle pyramide quasar querelle question quiétude quitter quotient racine raconter radieux ragondin raideur raisin ralentir rallonge ramasser rapide rasage ratisser ravager ravin rayonner réactif réagir réaliser réanimer recevoir réciter réclamer récolter recruter reculer recycler rédiger redouter refaire réflexe réformer refrain refuge régalien région réglage régulier réitérer rejeter rejouer relatif relever relief remarque remède remise remonter remplir remuer renard renfort renifler renoncer rentrer renvoi replier reporter reprise reptile requin réserve résineux résoudre respect rester résultat rétablir retenir réticule retomber retracer réunion réussir revanche revivre révolte révulsif richesse rideau rieur rigide rigoler rincer riposter risible risque rituel rival rivière rocheux romance rompre ronce rondin roseau rosier rotatif rotor rotule rouge rouille rouleau routine royaume ruban rubis ruche ruelle rugueux ruiner ruisseau ruser rustique rythme sabler saboter sabre sacoche safari sagesse saisir salade salive salon saluer samedi sanction sanglier sarcasme sardine saturer saugrenu saumon sauter sauvage savant savonner scalpel scandale scélérat scénario sceptre schéma science scinder score scrutin sculpter séance sécable sécher secouer sécréter sédatif séduire seigneur séjour sélectif semaine sembler semence séminal sénateur sensible sentence séparer séquence serein sergent sérieux serrure sérum service sésame sévir sevrage sextuple sidéral siècle siéger siffler sigle signal silence silicium simple sincère sinistre siphon sirop sismique situer skier social socle sodium soigneux soldat soleil solitude soluble sombre sommeil somnoler sonde songeur sonnette sonore sorcier sortir sosie sottise soucieux soudure souffle soulever soupape source soutirer souvenir spacieux spatial spécial sphère spiral stable station sternum stimulus stipuler strict studieux stupeur styliste sublime substrat subtil subvenir succès sucre suffixe suggérer suiveur sulfate superbe supplier surface suricate surmener surprise sursaut survie suspect syllabe symbole symétrie synapse syntaxe système tabac tablier tactile tailler talent talisman talonner tambour tamiser tangible tapis taquiner tarder tarif tartine tasse tatami tatouage taupe taureau taxer témoin temporel tenaille tendre teneur tenir tension terminer terne terrible tétine texte thème théorie thérapie thorax tibia tiède timide tirelire tiroir tissu titane titre tituber toboggan tolérant tomate tonique tonneau toponyme torche tordre tornade torpille torrent torse tortue totem toucher tournage tousser toxine traction trafic tragique trahir train trancher travail trèfle tremper trésor treuil triage tribunal tricoter trilogie triomphe tripler triturer trivial trombone tronc tropical troupeau tuile tulipe tumulte tunnel turbine tuteur tutoyer tuyau tympan typhon typique tyran ubuesque ultime ultrason unanime unifier union unique unitaire univers uranium urbain urticant usage usine usuel usure utile utopie vacarme vaccin vagabond vague vaillant vaincre vaisseau valable valise vallon valve vampire vanille vapeur varier vaseux vassal vaste vecteur vedette végétal véhicule veinard véloce vendredi vénérer venger venimeux ventouse verdure vérin vernir verrou verser vertu veston vétéran vétuste vexant vexer viaduc viande victoire vidange vidéo vignette vigueur vilain village vinaigre violon vipère virement virtuose virus visage viseur vision visqueux visuel vital vitesse viticole vitrine vivace vivipare vocation voguer voile voisin voiture volaille volcan voltiger volume vorace vortex voter vouloir voyage voyelle wagon xénon yacht zèbre zénith zeste zoologie'.split(' '));
+const EN = language(t`anglais`, 1, 'abandon ability able about above absent absorb abstract absurd abuse access accident account accuse achieve acid acoustic acquire across act action actor actress actual adapt add addict address adjust admit adult advance advice aerobic affair afford afraid again age agent agree ahead aim air airport aisle alarm album alcohol alert alien all alley allow almost alone alpha already also alter always amateur amazing among amount amused analyst anchor ancient anger angle angry animal ankle announce annual another answer antenna antique anxiety any apart apology appear apple approve april arch arctic area arena argue arm armed armor army around arrange arrest arrive arrow art artefact artist artwork ask aspect assault asset assist assume asthma athlete atom attack attend attitude attract auction audit august aunt author auto autumn average avocado avoid awake aware away awesome awful awkward axis baby bachelor bacon badge bag balance balcony ball bamboo banana banner bar barely bargain barrel base basic basket battle beach bean beauty because become beef before begin behave behind believe below belt bench benefit best betray better between beyond bicycle bid bike bind biology bird birth bitter black blade blame blanket blast bleak bless blind blood blossom blouse blue blur blush board boat body boil bomb bone bonus book boost border boring borrow boss bottom bounce box boy bracket brain brand brass brave bread breeze brick bridge brief bright bring brisk broccoli broken bronze broom brother brown brush bubble buddy budget buffalo build bulb bulk bullet bundle bunker burden burger burst bus business busy butter buyer buzz cabbage cabin cable cactus cage cake call calm camera camp can canal cancel candy cannon canoe canvas canyon capable capital captain car carbon card cargo carpet carry cart case cash casino castle casual cat catalog catch category cattle caught cause caution cave ceiling celery cement census century cereal certain chair chalk champion change chaos chapter charge chase chat cheap check cheese chef cherry chest chicken chief child chimney choice choose chronic chuckle chunk churn cigar cinnamon circle citizen city civil claim clap clarify claw clay clean clerk clever click client cliff climb clinic clip clock clog close cloth cloud clown club clump cluster clutch coach coast coconut code coffee coil coin collect color column combine come comfort comic common company concert conduct confirm congress connect consider control convince cook cool copper copy coral core corn correct cost cotton couch country couple course cousin cover coyote crack cradle craft cram crane crash crater crawl crazy cream credit creek crew cricket crime crisp critic crop cross crouch crowd crucial cruel cruise crumble crunch crush cry crystal cube culture cup cupboard curious current curtain curve cushion custom cute cycle dad damage damp dance danger daring dash daughter dawn day deal debate debris decade december decide decline decorate decrease deer defense define defy degree delay deliver demand demise denial dentist deny depart depend deposit depth deputy derive describe desert design desk despair destroy detail detect develop device devote diagram dial diamond diary dice diesel diet differ digital dignity dilemma dinner dinosaur direct dirt disagree discover disease dish dismiss disorder display distance divert divide divorce dizzy doctor document dog doll dolphin domain donate donkey donor door dose double dove draft dragon drama drastic draw dream dress drift drill drink drip drive drop drum dry duck dumb dune during dust dutch duty dwarf dynamic eager eagle early earn earth easily east easy echo ecology economy edge edit educate effort egg eight either elbow elder electric elegant element elephant elevator elite else embark embody embrace emerge emotion employ empower empty enable enact end endless endorse enemy energy enforce engage engine enhance enjoy enlist enough enrich enroll ensure enter entire entry envelope episode equal equip era erase erode erosion error erupt escape essay essence estate eternal ethics evidence evil evoke evolve exact example excess exchange excite exclude excuse execute exercise exhaust exhibit exile exist exit exotic expand expect expire explain expose express extend extra eye eyebrow fabric face faculty fade faint faith fall false fame family famous fan fancy fantasy farm fashion fat fatal father fatigue fault favorite feature february federal fee feed feel female fence festival fetch fever few fiber fiction field figure file film filter final find fine finger finish fire firm first fiscal fish fit fitness fix flag flame flash flat flavor flee flight flip float flock floor flower fluid flush fly foam focus fog foil fold follow food foot force forest forget fork fortune forum forward fossil foster found fox fragile frame frequent fresh friend fringe frog front frost frown frozen fruit fuel fun funny furnace fury future gadget gain galaxy gallery game gap garage garbage garden garlic garment gas gasp gate gather gauge gaze general genius genre gentle genuine gesture ghost giant gift giggle ginger giraffe girl give glad glance glare glass glide glimpse globe gloom glory glove glow glue goat goddess gold good goose gorilla gospel gossip govern gown grab grace grain grant grape grass gravity great green grid grief grit grocery group grow grunt guard guess guide guilt guitar gun gym habit hair half hammer hamster hand happy harbor hard harsh harvest hat have hawk hazard head health heart heavy hedgehog height hello helmet help hen hero hidden high hill hint hip hire history hobby hockey hold hole holiday hollow home honey hood hope horn horror horse hospital host hotel hour hover hub huge human humble humor hundred hungry hunt hurdle hurry hurt husband hybrid ice icon idea identify idle ignore ill illegal illness image imitate immense immune impact impose improve impulse inch include income increase index indicate indoor industry infant inflict inform inhale inherit initial inject injury inmate inner innocent input inquiry insane insect inside inspire install intact interest into invest invite involve iron island isolate issue item ivory jacket jaguar jar jazz jealous jeans jelly jewel job join joke journey joy judge juice jump jungle junior junk just kangaroo keen keep ketchup key kick kid kidney kind kingdom kiss kit kitchen kite kitten kiwi knee knife knock know lab label labor ladder lady lake lamp language laptop large later latin laugh laundry lava law lawn lawsuit layer lazy leader leaf learn leave lecture left leg legal legend leisure lemon lend length lens leopard lesson letter level liar liberty library license life lift light like limb limit link lion liquid list little live lizard load loan lobster local lock logic lonely long loop lottery loud lounge love loyal lucky luggage lumber lunar lunch luxury lyrics machine mad magic magnet maid mail main major make mammal man manage mandate mango mansion manual maple marble march margin marine market marriage mask mass master match material math matrix matter maximum maze meadow mean measure meat mechanic medal media melody melt member memory mention menu mercy merge merit merry mesh message metal method middle midnight milk million mimic mind minimum minor minute miracle mirror misery miss mistake mix mixed mixture mobile model modify mom moment monitor monkey monster month moon moral more morning mosquito mother motion motor mountain mouse move movie much muffin mule multiply muscle museum mushroom music must mutual myself mystery myth naive name napkin narrow nasty nation nature near neck need negative neglect neither nephew nerve nest net network neutral never news next nice night noble noise nominee noodle normal north nose notable note nothing notice novel now nuclear number nurse nut oak obey object oblige obscure observe obtain obvious occur ocean october odor off offer office often oil okay old olive olympic omit once one onion online only open opera opinion oppose option orange orbit orchard order ordinary organ orient original orphan ostrich other outdoor outer output outside oval oven over own owner oxygen oyster ozone pact paddle page pair palace palm panda panel panic panther paper parade parent park parrot party pass patch path patient patrol pattern pause pave payment peace peanut pear peasant pelican pen penalty pencil people pepper perfect permit person pet phone photo phrase physical piano picnic picture piece pig pigeon pill pilot pink pioneer pipe pistol pitch pizza place planet plastic plate play please pledge pluck plug plunge poem poet point polar pole police pond pony pool popular portion position possible post potato pottery poverty powder power practice praise predict prefer prepare present pretty prevent price pride primary print priority prison private prize problem process produce profit program project promote proof property prosper protect proud provide public pudding pull pulp pulse pumpkin punch pupil puppy purchase purity purpose purse push put puzzle pyramid quality quantum quarter question quick quit quiz quote rabbit raccoon race rack radar radio rail rain raise rally ramp ranch random range rapid rare rate rather raven raw razor ready real reason rebel rebuild recall receive recipe record recycle reduce reflect reform refuse region regret regular reject relax release relief rely remain remember remind remove render renew rent reopen repair repeat replace report require rescue resemble resist resource response result retire retreat return reunion reveal review reward rhythm rib ribbon rice rich ride ridge rifle right rigid ring riot ripple risk ritual rival river road roast robot robust rocket romance roof rookie room rose rotate rough round route royal rubber rude rug rule run runway rural sad saddle sadness safe sail salad salmon salon salt salute same sample sand satisfy satoshi sauce sausage save say scale scan scare scatter scene scheme school science scissors scorpion scout scrap screen script scrub sea search season seat second secret section security seed seek segment select sell seminar senior sense sentence series service session settle setup seven shadow shaft shallow share shed shell sheriff shield shift shine ship shiver shock shoe shoot shop short shoulder shove shrimp shrug shuffle shy sibling sick side siege sight sign silent silk silly silver similar simple since sing siren sister situate six size skate sketch ski skill skin skirt skull slab slam sleep slender slice slide slight slim slogan slot slow slush small smart smile smoke smooth snack snake snap sniff snow soap soccer social sock soda soft solar soldier solid solution solve someone song soon sorry sort soul sound soup source south space spare spatial spawn speak special speed spell spend sphere spice spider spike spin spirit split spoil sponsor spoon sport spot spray spread spring spy square squeeze squirrel stable stadium staff stage stairs stamp stand start state stay steak steel stem step stereo stick still sting stock stomach stone stool story stove strategy street strike strong struggle student stuff stumble style subject submit subway success such sudden suffer sugar suggest suit summer sun sunny sunset super supply supreme sure surface surge surprise surround survey suspect sustain swallow swamp swap swarm swear sweet swift swim swing switch sword symbol symptom syrup system table tackle tag tail talent talk tank tape target task taste tattoo taxi teach team tell ten tenant tennis tent term test text thank that theme then theory there they thing this thought three thrive throw thumb thunder ticket tide tiger tilt timber time tiny tip tired tissue title toast tobacco today toddler toe together toilet token tomato tomorrow tone tongue tonight tool tooth top topic topple torch tornado tortoise toss total tourist toward tower town toy track trade traffic tragic train transfer trap trash travel tray treat tree trend trial tribe trick trigger trim trip trophy trouble truck true truly trumpet trust truth try tube tuition tumble tuna tunnel turkey turn turtle twelve twenty twice twin twist two type typical ugly umbrella unable unaware uncle uncover under undo unfair unfold unhappy uniform unique unit universe unknown unlock until unusual unveil update upgrade uphold upon upper upset urban urge usage use used useful useless usual utility vacant vacuum vague valid valley valve van vanish vapor various vast vault vehicle velvet vendor venture venue verb verify version very vessel veteran viable vibrant vicious victory video view village vintage violin virtual virus visa visit visual vital vivid vocal voice void volcano volume vote voyage wage wagon wait walk wall walnut want warfare warm warrior wash wasp waste water wave way wealth weapon wear weasel weather web wedding weekend weird welcome west wet whale what wheat wheel when where whip whisper wide width wife wild will win window wine wing wink winner winter wire wisdom wise wish witness wolf woman wonder wood wool word work world worry worth wrap wreck wrestle wrist write wrong yard year yellow you young youth zebra zero zone zoo'.split(' '));
+const FR = language(t`français`, 2, 'abaisser abandon abdiquer abeille abolir aborder aboutir aboyer abrasif abreuver abriter abroger abrupt absence absolu absurde abusif abyssal académie acajou acarien accabler accepter acclamer accolade accroche accuser acerbe achat acheter aciduler acier acompte acquérir acronyme acteur actif actuel adepte adéquat adhésif adjectif adjuger admettre admirer adopter adorer adoucir adresse adroit adulte adverbe aérer aéronef affaire affecter affiche affreux affubler agacer agencer agile agiter agrafer agréable agrume aider aiguille ailier aimable aisance ajouter ajuster alarmer alchimie alerte algèbre algue aliéner aliment alléger alliage allouer allumer alourdir alpaga altesse alvéole amateur ambigu ambre aménager amertume amidon amiral amorcer amour amovible amphibie ampleur amusant analyse anaphore anarchie anatomie ancien anéantir angle angoisse anguleux animal annexer annonce annuel anodin anomalie anonyme anormal antenne antidote anxieux apaiser apéritif aplanir apologie appareil appeler apporter appuyer aquarium aqueduc arbitre arbuste ardeur ardoise argent arlequin armature armement armoire armure arpenter arracher arriver arroser arsenic artériel article aspect asphalte aspirer assaut asservir assiette associer assurer asticot astre astuce atelier atome atrium atroce attaque attentif attirer attraper aubaine auberge audace audible augurer aurore automne autruche avaler avancer avarice avenir averse aveugle aviateur avide avion aviser avoine avouer avril axial axiome badge bafouer bagage baguette baignade balancer balcon baleine balisage bambin bancaire bandage banlieue bannière banquier barbier baril baron barque barrage bassin bastion bataille bateau batterie baudrier bavarder belette bélier belote bénéfice berceau berger berline bermuda besace besogne bétail beurre biberon bicycle bidule bijou bilan bilingue billard binaire biologie biopsie biotype biscuit bison bistouri bitume bizarre blafard blague blanchir blessant blinder blond bloquer blouson bobard bobine boire boiser bolide bonbon bondir bonheur bonifier bonus bordure borne botte boucle boueux bougie boulon bouquin bourse boussole boutique boxeur branche brasier brave brebis brèche breuvage bricoler brigade brillant brioche brique brochure broder bronzer brousse broyeur brume brusque brutal bruyant buffle buisson bulletin bureau burin bustier butiner butoir buvable buvette cabanon cabine cachette cadeau cadre caféine caillou caisson calculer calepin calibre calmer calomnie calvaire camarade caméra camion campagne canal caneton canon cantine canular capable caporal caprice capsule capter capuche carabine carbone caresser caribou carnage carotte carreau carton cascade casier casque cassure causer caution cavalier caverne caviar cédille ceinture céleste cellule cendrier censurer central cercle cérébral cerise cerner cerveau cesser chagrin chaise chaleur chambre chance chapitre charbon chasseur chaton chausson chavirer chemise chenille chéquier chercher cheval chien chiffre chignon chimère chiot chlorure chocolat choisir chose chouette chrome chute cigare cigogne cimenter cinéma cintrer circuler cirer cirque citerne citoyen citron civil clairon clameur claquer classe clavier client cligner climat clivage cloche clonage cloporte cobalt cobra cocasse cocotier coder codifier coffre cogner cohésion coiffer coincer colère colibri colline colmater colonel combat comédie commande compact concert conduire confier congeler connoter consonne contact convexe copain copie corail corbeau cordage corniche corpus correct cortège cosmique costume coton coude coupure courage couteau couvrir coyote crabe crainte cravate crayon créature créditer crémeux creuser crevette cribler crier cristal critère croire croquer crotale crucial cruel crypter cubique cueillir cuillère cuisine cuivre culminer cultiver cumuler cupide curatif curseur cyanure cycle cylindre cynique daigner damier danger danseur dauphin débattre débiter déborder débrider débutant décaler décembre déchirer décider déclarer décorer décrire décupler dédale déductif déesse défensif défiler défrayer dégager dégivrer déglutir dégrafer déjeuner délice déloger demander demeurer démolir dénicher dénouer dentelle dénuder départ dépenser déphaser déplacer déposer déranger dérober désastre descente désert désigner désobéir dessiner destrier détacher détester détourer détresse devancer devenir deviner devoir diable dialogue diamant dicter différer digérer digital digne diluer dimanche diminuer dioxyde directif diriger discuter disposer dissiper distance divertir diviser docile docteur dogme doigt domaine domicile dompter donateur donjon donner dopamine dortoir dorure dosage doseur dossier dotation douanier double douceur douter doyen dragon draper dresser dribbler droiture duperie duplexe durable durcir dynastie éblouir écarter écharpe échelle éclairer éclipse éclore écluse école économie écorce écouter écraser écrémer écrivain écrou écume écureuil édifier éduquer effacer effectif effigie effort effrayer effusion égaliser égarer éjecter élaborer élargir électron élégant éléphant élève éligible élitisme éloge élucider éluder emballer embellir embryon émeraude émission emmener émotion émouvoir empereur employer emporter emprise émulsion encadrer enchère enclave encoche endiguer endosser endroit enduire énergie enfance enfermer enfouir engager engin englober énigme enjamber enjeu enlever ennemi ennuyeux enrichir enrobage enseigne entasser entendre entier entourer entraver énumérer envahir enviable envoyer enzyme éolien épaissir épargne épatant épaule épicerie épidémie épier épilogue épine épisode épitaphe époque épreuve éprouver épuisant équerre équipe ériger érosion erreur éruption escalier espadon espèce espiègle espoir esprit esquiver essayer essence essieu essorer estime estomac estrade étagère étaler étanche étatique éteindre étendoir éternel éthanol éthique ethnie étirer étoffer étoile étonnant étourdir étrange étroit étude euphorie évaluer évasion éventail évidence éviter évolutif évoquer exact exagérer exaucer exceller excitant exclusif excuse exécuter exemple exercer exhaler exhorter exigence exiler exister exotique expédier explorer exposer exprimer exquis extensif extraire exulter fable fabuleux facette facile facture faiblir falaise fameux famille farceur farfelu farine farouche fasciner fatal fatigue faucon fautif faveur favori fébrile féconder fédérer félin femme fémur fendoir féodal fermer féroce ferveur festival feuille feutre février fiasco ficeler fictif fidèle figure filature filetage filière filleul filmer filou filtrer financer finir fiole firme fissure fixer flairer flamme flasque flatteur fléau flèche fleur flexion flocon flore fluctuer fluide fluvial folie fonderie fongible fontaine forcer forgeron formuler fortune fossile foudre fougère fouiller foulure fourmi fragile fraise franchir frapper frayeur frégate freiner frelon frémir frénésie frère friable friction frisson frivole froid fromage frontal frotter fruit fugitif fuite fureur furieux furtif fusion futur gagner galaxie galerie gambader garantir gardien garnir garrigue gazelle gazon géant gélatine gélule gendarme général génie genou gentil géologie géomètre géranium germe gestuel geyser gibier gicler girafe givre glace glaive glisser globe gloire glorieux golfeur gomme gonfler gorge gorille goudron gouffre goulot goupille gourmand goutte graduel graffiti graine grand grappin gratuit gravir grenat griffure griller grimper grogner gronder grotte groupe gruger grutier gruyère guépard guerrier guide guimauve guitare gustatif gymnaste gyrostat habitude hachoir halte hameau hangar hanneton haricot harmonie harpon hasard hélium hématome herbe hérisson hermine héron hésiter heureux hiberner hibou hilarant histoire hiver homard hommage homogène honneur honorer honteux horde horizon horloge hormone horrible houleux housse hublot huileux humain humble humide humour hurler hydromel hygiène hymne hypnose idylle ignorer iguane illicite illusion image imbiber imiter immense immobile immuable impact impérial implorer imposer imprimer imputer incarner incendie incident incliner incolore indexer indice inductif inédit ineptie inexact infini infliger informer infusion ingérer inhaler inhiber injecter injure innocent inoculer inonder inscrire insecte insigne insolite inspirer instinct insulter intact intense intime intrigue intuitif inutile invasion inventer inviter invoquer ironique irradier irréel irriter isoler ivoire ivresse jaguar jaillir jambe janvier jardin jauger jaune javelot jetable jeton jeudi jeunesse joindre joncher jongler joueur jouissif journal jovial joyau joyeux jubiler jugement junior jupon juriste justice juteux juvénile kayak kimono kiosque label labial labourer lacérer lactose lagune laine laisser laitier lambeau lamelle lampe lanceur langage lanterne lapin largeur larme laurier lavabo lavoir lecture légal léger légume lessive lettre levier lexique lézard liasse libérer libre licence licorne liège lièvre ligature ligoter ligue limer limite limonade limpide linéaire lingot lionceau liquide lisière lister lithium litige littoral livreur logique lointain loisir lombric loterie louer lourd loutre louve loyal lubie lucide lucratif lueur lugubre luisant lumière lunaire lundi luron lutter luxueux machine magasin magenta magique maigre maillon maintien mairie maison majorer malaxer maléfice malheur malice mallette mammouth mandater maniable manquant manteau manuel marathon marbre marchand mardi maritime marqueur marron marteler mascotte massif matériel matière matraque maudire maussade mauve maximal méchant méconnu médaille médecin méditer méduse meilleur mélange mélodie membre mémoire menacer mener menhir mensonge mentor mercredi mérite merle messager mesure métal météore méthode métier meuble miauler microbe miette mignon migrer milieu million mimique mince minéral minimal minorer minute miracle miroiter missile mixte mobile moderne moelleux mondial moniteur monnaie monotone monstre montagne monument moqueur morceau morsure mortier moteur motif mouche moufle moulin mousson mouton mouvant multiple munition muraille murène murmure muscle muséum musicien mutation muter mutuel myriade myrtille mystère mythique nageur nappe narquois narrer natation nation nature naufrage nautique navire nébuleux nectar néfaste négation négliger négocier neige nerveux nettoyer neurone neutron neveu niche nickel nitrate niveau noble nocif nocturne noirceur noisette nomade nombreux nommer normatif notable notifier notoire nourrir nouveau novateur novembre novice nuage nuancer nuire nuisible numéro nuptial nuque nutritif obéir objectif obliger obscur observer obstacle obtenir obturer occasion occuper océan octobre octroyer octupler oculaire odeur odorant offenser officier offrir ogive oiseau oisillon olfactif olivier ombrage omettre onctueux onduler onéreux onirique opale opaque opérer opinion opportun opprimer opter optique orageux orange orbite ordonner oreille organe orgueil orifice ornement orque ortie osciller osmose ossature otarie ouragan ourson outil outrager ouvrage ovation oxyde oxygène ozone paisible palace palmarès palourde palper panache panda pangolin paniquer panneau panorama pantalon papaye papier papoter papyrus paradoxe parcelle paresse parfumer parler parole parrain parsemer partager parure parvenir passion pastèque paternel patience patron pavillon pavoiser payer paysage peigne peintre pelage pélican pelle pelouse peluche pendule pénétrer pénible pensif pénurie pépite péplum perdrix perforer période permuter perplexe persil perte peser pétale petit pétrir peuple pharaon phobie phoque photon phrase physique piano pictural pièce pierre pieuvre pilote pinceau pipette piquer pirogue piscine piston pivoter pixel pizza placard plafond plaisir planer plaque plastron plateau pleurer plexus pliage plomb plonger pluie plumage pochette poésie poète pointe poirier poisson poivre polaire policier pollen polygone pommade pompier ponctuel pondérer poney portique position posséder posture potager poteau potion pouce poulain poumon pourpre poussin pouvoir prairie pratique précieux prédire préfixe prélude prénom présence prétexte prévoir primitif prince prison priver problème procéder prodige profond progrès proie projeter prologue promener propre prospère protéger prouesse proverbe prudence pruneau psychose public puceron puiser pulpe pulsar punaise punitif pupitre purifier puzzle pyramide quasar querelle question quiétude quitter quotient racine raconter radieux ragondin raideur raisin ralentir rallonge ramasser rapide rasage ratisser ravager ravin rayonner réactif réagir réaliser réanimer recevoir réciter réclamer récolter recruter reculer recycler rédiger redouter refaire réflexe réformer refrain refuge régalien région réglage régulier réitérer rejeter rejouer relatif relever relief remarque remède remise remonter remplir remuer renard renfort renifler renoncer rentrer renvoi replier reporter reprise reptile requin réserve résineux résoudre respect rester résultat rétablir retenir réticule retomber retracer réunion réussir revanche revivre révolte révulsif richesse rideau rieur rigide rigoler rincer riposter risible risque rituel rival rivière rocheux romance rompre ronce rondin roseau rosier rotatif rotor rotule rouge rouille rouleau routine royaume ruban rubis ruche ruelle rugueux ruiner ruisseau ruser rustique rythme sabler saboter sabre sacoche safari sagesse saisir salade salive salon saluer samedi sanction sanglier sarcasme sardine saturer saugrenu saumon sauter sauvage savant savonner scalpel scandale scélérat scénario sceptre schéma science scinder score scrutin sculpter séance sécable sécher secouer sécréter sédatif séduire seigneur séjour sélectif semaine sembler semence séminal sénateur sensible sentence séparer séquence serein sergent sérieux serrure sérum service sésame sévir sevrage sextuple sidéral siècle siéger siffler sigle signal silence silicium simple sincère sinistre siphon sirop sismique situer skier social socle sodium soigneux soldat soleil solitude soluble sombre sommeil somnoler sonde songeur sonnette sonore sorcier sortir sosie sottise soucieux soudure souffle soulever soupape source soutirer souvenir spacieux spatial spécial sphère spiral stable station sternum stimulus stipuler strict studieux stupeur styliste sublime substrat subtil subvenir succès sucre suffixe suggérer suiveur sulfate superbe supplier surface suricate surmener surprise sursaut survie suspect syllabe symbole symétrie synapse syntaxe système tabac tablier tactile tailler talent talisman talonner tambour tamiser tangible tapis taquiner tarder tarif tartine tasse tatami tatouage taupe taureau taxer témoin temporel tenaille tendre teneur tenir tension terminer terne terrible tétine texte thème théorie thérapie thorax tibia tiède timide tirelire tiroir tissu titane titre tituber toboggan tolérant tomate tonique tonneau toponyme torche tordre tornade torpille torrent torse tortue totem toucher tournage tousser toxine traction trafic tragique trahir train trancher travail trèfle tremper trésor treuil triage tribunal tricoter trilogie triomphe tripler triturer trivial trombone tronc tropical troupeau tuile tulipe tumulte tunnel turbine tuteur tutoyer tuyau tympan typhon typique tyran ubuesque ultime ultrason unanime unifier union unique unitaire univers uranium urbain urticant usage usine usuel usure utile utopie vacarme vaccin vagabond vague vaillant vaincre vaisseau valable valise vallon valve vampire vanille vapeur varier vaseux vassal vaste vecteur vedette végétal véhicule veinard véloce vendredi vénérer venger venimeux ventouse verdure vérin vernir verrou verser vertu veston vétéran vétuste vexant vexer viaduc viande victoire vidange vidéo vignette vigueur vilain village vinaigre violon vipère virement virtuose virus visage viseur vision visqueux visuel vital vitesse viticole vitrine vivace vivipare vocation voguer voile voisin voiture volaille volcan voltiger volume vorace vortex voter vouloir voyage voyelle wagon xénon yacht zèbre zénith zeste zoologie'.split(' '));
 const WORDS = EN.words;
 const SIZES = [12, 15, 18, 21, 24];
 
@@ -357,13 +542,13 @@ async function readPart(words) {
 
 async function decodePart(words, lang) {
     const size = PART_SIZES[words.length];
-    if (!size) throw new Error(`Une part compte 19, 22, 25, 28 ou 31 mots. Tu en as saisi ${words.length}.`);
+    if (!size) throw fail(t`Une part compte 19, 22, 25, 28 ou 31 mots. Tu en as saisi ${words.length}.`);
     const bits = words.map(w => lang.index.get(w).toString(2).padStart(11, '0')).join('');
     const bytes = Uint8Array.from(bits.slice(0, (size + 10) * 8).match(/.{8}/g), b => parseInt(b, 2));
     const body = bytes.slice(0, size + 6), check = (await sha256(body)).slice(0, 4);
     if (/1/.test(bits.slice((size + 10) * 8)) || check.some((b, i) => b !== bytes[size + 6 + i]))
-        throw new Error("Cette part contient une erreur : un mot est mal copié ou l'ordre n'est pas le bon.");
-    if (body[0] >> 4 !== lang.part) throw new Error("Cette part vient d'une autre version de l'application.");
+        throw fail(t`Cette part contient une erreur : un mot est mal copié ou l'ordre n'est pas le bon.`);
+    if (body[0] >> 4 !== lang.part) throw fail(t`Cette part vient d'une autre version de l'application.`);
     return { lang, need: body[0] & 15, x: body[1] >> 4, total: body[1] & 15, lot: body.slice(2, 6).join(), data: body.slice(6) };
 }
 
@@ -396,15 +581,15 @@ async function sealNote(text, secret) {
 
 async function openNote(sealed, secret) {
     const s = sealed.replace(/\s+/g, '');
-    if (!s.startsWith(NOTE_TAG)) throw new Error(`Ce texte n'est pas une note Cypher. Il doit commencer par « ${NOTE_TAG} ».`);
+    if (!s.startsWith(NOTE_TAG)) throw fail(t`Ce texte n'est pas une note Cypher. Il doit commencer par « ${NOTE_TAG} ».`);
     let bytes;
     try { bytes = Uint8Array.from(atob(s.slice(NOTE_TAG.length).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)); }
-    catch { throw new Error('La note chiffrée est abîmée ou incomplète.'); }
-    if (bytes.length < 16 + 12 + 64 + 16) throw new Error('La note chiffrée est incomplète.');
+    catch { throw fail(t`La note chiffrée est abîmée ou incomplète.`); }
+    if (bytes.length < 16 + 12 + 64 + 16) throw fail(t`La note chiffrée est incomplète.`);
     const key = await noteKey(secret, bytes.slice(0, 16), 'decrypt');
     let padded;
     try { padded = new Uint8Array(await crypto.subtle.decrypt(gcm(bytes.slice(16, 28)), key, bytes.slice(28))); }
-    catch { throw new Error('Clé fausse, ou note modifiée ou incomplète.'); }
+    catch { throw fail(t`Clé fausse, ou note modifiée ou incomplète.`); }
     return new TextDecoder().decode(padded.slice(0, padded.lastIndexOf(0x80)));
 }
 
@@ -413,11 +598,11 @@ const $ = id => document.getElementById(id);
 const mode = () => document.querySelector('input[name=mode]:checked').value;
 const parse = s => plain(s).toLowerCase().replace(/[\d.,;:()\-]+/g, ' ').trim().split(/\s+/).filter(Boolean);
 const MIN_KEY = 12;
-const ACTIONS = { hide: 'Créer le leurre', reveal: "Retrouver l'original", verify: 'Vérifier mon leurre' };
+const ACTIONS = { hide: t`Créer le leurre`, reveal: t`Retrouver l'original`, verify: t`Vérifier mon leurre` };
 let timer = 0, held = [], sheet = [];
 const joining = () => mode() === 'share' && document.querySelector('input[name=share]:checked').value === 'join';
 const opening = () => mode() === 'note' && document.querySelector('input[name=note]:checked').value === 'open';
-const actionLabel = () => mode() === 'note' ? (opening() ? 'Déchiffrer la note' : 'Chiffrer la note') : mode() !== 'share' ? ACTIONS[mode()] : joining() ? 'Ajouter cette part' : 'Découper la phrase';
+const actionLabel = () => mode() === 'note' ? (opening() ? t`Déchiffrer la note` : t`Chiffrer la note`) : mode() !== 'share' ? ACTIONS[mode()] : joining() ? t`Ajouter cette part` : t`Découper la phrase`;
 
 function distance(a, b) {
     let row = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -434,10 +619,10 @@ function unknownWord(words, lang = guess(words)) {
     const i = words.findIndex(w => !lang.index.has(w));
     if (i < 0) return '';
     const near = closest(words[i], lang);
-    return `Mot ${i + 1} inconnu en ${lang.name} : « ${words[i]} ».` + (near ? ` Tu voulais dire « ${near} » ?` : '');
+    return near ? t`Mot ${i + 1} inconnu en ${lang.name} : « ${words[i]} ». Tu voulais dire « ${near} » ?` : t`Mot ${i + 1} inconnu en ${lang.name} : « ${words[i]} ».`;
 }
 
-function hint(el, text, cls) { el.textContent = text; el.className = 'hint ' + (cls || ''); }
+function hint(el, text, cls) { put(el, text); el.className = 'hint ' + (cls || ''); }
 
 async function checkSeed(final, id = 'seed') {
     const box = $(id), out = $(id + 'Hint');
@@ -446,20 +631,21 @@ async function checkSeed(final, id = 'seed') {
     const typing = !final && !/\s$/.test(text);
     const bad = unknownWord(typing ? words.slice(0, -1) : words);
     if (bad) return hint(out, bad, 'bad');
-    if (joining() && id === 'seed') return hint(out, `${words.length} mot${words.length > 1 ? 's' : ''}`);
-    if (!SIZES.includes(words.length) || unknownWord(words)) return hint(out, `${words.length} mot${words.length > 1 ? 's' : ''}`);
-    if (!$('legacyField').hidden && $('legacy').checked) return hint(out, `${words.length} mots`);
+    const count = words.length > 1 ? t`${words.length} mots` : t`1 mot`;
+    if (joining() && id === 'seed') return hint(out, count);
+    if (!SIZES.includes(words.length) || unknownWord(words)) return hint(out, count);
+    if (!$('legacyField').hidden && $('legacy').checked) return hint(out, count);
     const lang = await detect(words), ok = await wordsToEntropy(words, lang);
     if (box.value !== text) return;
-    hint(out, ok ? `${words.length} mots en ${lang.name}, phrase valide` : `${words.length} mots, mais la somme de contrôle est fausse`, ok ? 'ok' : 'bad');
+    hint(out, ok ? t`${words.length} mots en ${lang.name}, phrase valide` : t`${words.length} mots, mais la somme de contrôle est fausse`, ok ? 'ok' : 'bad');
 }
 
 function setNet() {
     const on = navigator.onLine;
     $('net').className = on ? 'online' : '';
-    $('net').textContent = on
-        ? 'Appareil connecté au réseau. Passe en mode avion avant de saisir ta phrase.'
-        : 'Aucun réseau détecté. Tu peux saisir ta phrase.';
+    put($('net'), on
+        ? t`Appareil connecté au réseau. Passe en mode avion avant de saisir ta phrase.`
+        : t`Aucun réseau détecté. Tu peux saisir ta phrase.`);
 }
 
 function clearResult() {
@@ -468,7 +654,7 @@ function clearResult() {
     $('parts').replaceChildren();
     $('noteOut').value = '';
     $('noteResult').hidden = true;
-    $('copy').textContent = 'Copier';
+    put($('copy'), t`Copier`);
     sheet = [];
     $('sheet').replaceChildren();
     $('print').hidden = $('printHint').hidden = true;
@@ -476,17 +662,18 @@ function clearResult() {
     $('result').className = '';
     showProgress();
     $('error').hidden = true;
+    for (const id of ['resultTitle', 'resultNote', 'printHint', 'error']) put($(id), '');
 }
 
 function showProgress() {
     const p = held[0];
     $('progress').hidden = !p;
-    if (p) $('progress').textContent = `Parts déjà ajoutées : ${held.map(h => h.x).join(', ')}. Il en manque ${p.need - held.length}.`;
+    if (p) put($('progress'), t`Parts déjà ajoutées : ${held.map(h => h.x).join(', ')}. Il en manque ${p.need - held.length}.`);
 }
 
 function showKey(on) {
     $('key').type = $('confirm').type = on ? 'text' : 'password';
-    $('show').textContent = on ? 'Masquer la clé' : 'Afficher la clé';
+    put($('show'), on ? t`Masquer la clé` : t`Afficher la clé`);
     $('show').setAttribute('aria-pressed', on);
 }
 
@@ -502,20 +689,20 @@ function setMode() {
     const hide = mode() === 'hide', verify = mode() === 'verify', share = mode() === 'share', join = joining();
     const note = mode() === 'note', open = opening(), creating = hide || (note && !open);
     clearResult();
-    $('seedLabel').textContent = join ? 'Une part' : share ? 'Phrase à découper' : hide ? "Phrase d'origine" : 'Phrase leurre';
-    $('seed').placeholder = join ? 'Les mots d\'une seule part' : '12, 15, 18, 21 ou 24 mots, en français ou en anglais';
-    $('go').textContent = actionLabel();
+    put($('seedLabel'), join ? t`Une part` : share ? t`Phrase à découper` : hide ? t`Phrase d'origine` : t`Phrase leurre`);
+    put($('seed'), join ? t`Les mots d'une seule part` : t`12, 15, 18, 21 ou 24 mots, en français ou en anglais`, 'placeholder');
+    put($('go'), actionLabel());
     $('noteMode').hidden = $('noteField').hidden = !note;
     $('seedField').hidden = note;
-    $('noteLabel').textContent = open ? 'Note chiffrée' : 'Texte à protéger';
-    $('note').placeholder = open ? NOTE_TAG + '…' : 'Codes de secours, mot de passe, consignes…';
+    put($('noteLabel'), open ? t`Note chiffrée` : t`Texte à protéger`);
+    put($('note'), open ? NOTE_TAG + '…' : t`Codes de secours, mot de passe, consignes…`, 'placeholder');
     $('shareField').hidden = !share;
     $('planField').hidden = !share || join;
     $('keyField').hidden = share;
     $('originalField').hidden = !verify;
     $('confirmField').hidden = $('suggest').hidden = !creating;
     $('legacyField').hidden = hide || share || note;
-    hint($('keyHint'), creating ? `${MIN_KEY} caractères minimum. Plusieurs mots tirés au hasard valent mieux qu'un mot de passe court.` : 'Majuscules et accents comptent.');
+    hint($('keyHint'), creating ? t`${MIN_KEY} caractères minimum. Plusieurs mots tirés au hasard valent mieux qu'un mot de passe court.` : t`Majuscules et accents comptent.`);
     checkSeed(true);
     checkSeed(true, 'original');
 }
@@ -532,8 +719,8 @@ async function runShare(words) {
         const part = await readPart(words);
         if (held.length) {
             const f = held[0];
-            if (f.lot !== part.lot || f.need !== part.need || f.lang !== part.lang || f.data.length !== part.data.length) throw new Error("Cette part vient d'un autre découpage. Utilise des parts du même lot.");
-            if (held.some(h => h.x === part.x)) throw new Error(`La part ${part.x} est déjà ajoutée. Il en faut une autre.`);
+            if (f.lot !== part.lot || f.need !== part.need || f.lang !== part.lang || f.data.length !== part.data.length) throw fail(t`Cette part vient d'un autre découpage. Utilise des parts du même lot.`);
+            if (held.some(h => h.x === part.x)) throw fail(t`La part ${part.x} est déjà ajoutée. Il en faut une autre.`);
         }
         held.push(part);
         $('seed').value = '';
@@ -542,26 +729,26 @@ async function runShare(words) {
         const phrase = await entropyToWords(joinParts(held), part.lang);
         held = [];
         showProgress();
-        return render('Phrase reconstituée', phrase, "Vérifie l'adresse du portefeuille. Si tu avais découpé un leurre, passe ensuite par « Retrouver l'original » avec ta clé.");
+        return render(t`Phrase reconstituée`, phrase, t`Vérifie l'adresse du portefeuille. Si tu avais découpé un leurre, passe ensuite par « Retrouver l'original » avec ta clé.`);
     }
-    if (!SIZES.includes(words.length)) throw new Error(`Il faut 12, 15, 18, 21 ou 24 mots. Tu en as saisi ${words.length}.`);
+    if (!SIZES.includes(words.length)) throw fail(t`Il faut 12, 15, 18, 21 ou 24 mots. Tu en as saisi ${words.length}.`);
     const lang = await detect(words), entropy = await wordsToEntropy(words, lang);
-    if (!entropy) throw new Error("La somme de contrôle est fausse : un mot est erroné ou l'ordre n'est pas le bon.");
+    if (!entropy) throw fail(t`La somme de contrôle est fausse : un mot est erroné ou l'ordre n'est pas le bon.`);
     const [need, total] = $('plan').value.split('/').map(Number);
     const parts = await splitSecret(entropy, need, total, lang);
     /* Chaque part doit servir à au moins une relecture réussie. */
     const read = await Promise.all(parts.map(w => readPart(w.map(plain))));
     for (let i = 0; i < total; i++) {
         const back = joinParts(Array.from({ length: need }, (_, j) => read[(i + j) % total]));
-        if (back.some((b, j) => b !== entropy[j])) throw new Error('La vérification automatique a échoué. Ne note rien et recharge la page.');
+        if (back.some((b, j) => b !== entropy[j])) throw fail(t`La vérification automatique a échoué. Ne note rien et recharge la page.`);
     }
-    render(`${total} parts, ${need} suffisent`, [], `Recopie chaque part sur une feuille à part, avec son numéro, et range-les dans des lieux différents. Teste ensuite « Reconstituer » avec ${need} feuilles avant de t'y fier.`);
-    offerPrint(parts.map((w, i) => ({ title: `Part ${i + 1} sur ${total}`, words: w, note: `Il faut ${need} parts du même lot pour reconstituer la phrase. À relire avec Cypher, onglet Partager.` })),
-        "Une page par part. Attention : une imprimante peut garder une copie de toutes les parts. Recopie-les à la main si tu n'es pas sûr d'elle.");
+    render(t`${total} parts, ${need} suffisent`, [], t`Recopie chaque part sur une feuille à part, avec son numéro, et range-les dans des lieux différents. Teste ensuite « Reconstituer » avec ${need} feuilles avant de t'y fier.`);
+    offerPrint(parts.map((w, i) => ({ title: t`Part ${i + 1} sur ${total}`, words: w, note: t`Il faut ${need} parts du même lot pour reconstituer la phrase. À relire avec Cypher, onglet Partager.` })),
+        t`Une page par part. Attention : une imprimante peut garder une copie de toutes les parts. Recopie-les à la main si tu n'es pas sûr d'elle.`);
     $('parts').replaceChildren(...parts.map((w, i) => {
         const box = document.createElement('div'), h = document.createElement('h3'), ol = document.createElement('ol');
         box.className = 'part';
-        h.textContent = `Part ${i + 1} sur ${total}`;
+        put(h, t`Part ${i + 1} sur ${total}`);
         ol.append(...wordItems(w));
         box.append(h, ol);
         return box;
@@ -570,29 +757,29 @@ async function runShare(words) {
 
 async function runNote(secret) {
     const text = $('note').value, open = opening();
-    if (!text.trim()) throw new Error(open ? 'Colle ta note chiffrée.' : 'Écris le texte à protéger.');
-    if (!cleanKey(secret)) throw new Error('Saisis ta clé secrète.');
+    if (!text.trim()) throw fail(open ? t`Colle ta note chiffrée.` : t`Écris le texte à protéger.`);
+    if (!cleanKey(secret)) throw fail(t`Saisis ta clé secrète.`);
     let out;
     if (open) out = await openNote(text, secret);
     else {
-        if (text.length > NOTE_MAX) throw new Error(`Texte trop long : ${NOTE_MAX} caractères maximum.`);
+        if (text.length > NOTE_MAX) throw fail(t`Texte trop long : ${NOTE_MAX} caractères maximum.`);
         checkNewKey(secret);
         out = await sealNote(text, secret);
-        if (await openNote(out, secret) !== new TextDecoder().decode(new TextEncoder().encode(text))) throw new Error('La vérification automatique a échoué. Recharge la page.');
+        if (await openNote(out, secret) !== new TextDecoder().decode(new TextEncoder().encode(text))) throw fail(t`La vérification automatique a échoué. Recharge la page.`);
     }
-    render(open ? 'Note déchiffrée' : 'Note chiffrée', [], open
-        ? 'Ce texte est lisible par tous. Efface-le après usage, et vide le presse-papiers si tu le copies.'
-        : 'Relecture automatique réussie. Tu peux garder ce texte où tu veux, mais pas avec la clé. Sans la clé, il est illisible.');
+    render(open ? t`Note déchiffrée` : t`Note chiffrée`, [], open
+        ? t`Ce texte est lisible par tous. Efface-le après usage, et vide le presse-papiers si tu le copies.`
+        : t`Relecture automatique réussie. Tu peux garder ce texte où tu veux, mais pas avec la clé. Sans la clé, il est illisible.`);
     $('noteOut').value = out;
     $('save').hidden = open;
     $('noteResult').hidden = false;
-    if (!open) offerPrint([{ title: 'Note chiffrée', text: out, note: 'À relire avec Cypher, onglet Note secrète.' }],
-        out.length <= 900 ? 'La fiche contient la note chiffrée et son QR code.' : 'Cette note est trop longue pour un QR code : la fiche ne contiendra que le texte.');
+    if (!open) offerPrint([{ title: t`Note chiffrée`, text: out, note: t`À relire avec Cypher, onglet Note secrète.` }],
+        out.length <= 900 ? t`La fiche contient la note chiffrée et son QR code.` : t`Cette note est trop longue pour un QR code : la fiche ne contiendra que le texte.`);
 }
 
 function checkNewKey(secret) {
-    if (cleanKey(secret).length < MIN_KEY) throw new Error(`Clé trop courte : ${MIN_KEY} caractères minimum.`);
-    if (cleanKey(secret) !== cleanKey($('confirm').value)) throw new Error('Les deux clés ne sont pas identiques.');
+    if (cleanKey(secret).length < MIN_KEY) throw fail(t`Clé trop courte : ${MIN_KEY} caractères minimum.`);
+    if (cleanKey(secret) !== cleanKey($('confirm').value)) throw fail(t`Les deux clés ne sont pas identiques.`);
 }
 
 /* ---------- Fiche à imprimer ----------
@@ -601,7 +788,7 @@ function checkNewKey(secret) {
 function offerPrint(pages, text) {
     sheet = pages;
     $('print').hidden = $('printHint').hidden = false;
-    $('printHint').textContent = text;
+    put($('printHint'), text);
 }
 
 function qrCode(text) {
@@ -617,11 +804,11 @@ function qrCode(text) {
 function buildPage({ title, words, text, note }) {
     const page = document.createElement('section'), h = document.createElement('h2');
     page.className = 'page';
-    h.textContent = title;
+    put(h, title);
     page.append(h);
     if (words) { const ol = document.createElement('ol'); ol.append(...wordItems(words)); page.append(ol); }
     else { const pre = document.createElement('pre'); pre.textContent = text; page.append(pre); }
-    if (note) { const p = document.createElement('p'); p.textContent = note; page.append(p); }
+    if (note) { const p = document.createElement('p'); put(p, note); page.append(p); }
     const code = words ? words.join(' ') : text;
     /* Au-delà, le QR code devient trop dense pour être relu une fois imprimé. */
     if (code.length <= 900) page.append(qrCode(code));
@@ -631,9 +818,9 @@ function buildPage({ title, words, text, note }) {
 function render(title, words, note, fail = false) {
     $('result').className = fail ? 'fail' : '';
     $('words').hidden = !words.length;
-    $('resultTitle').textContent = title;
+    put($('resultTitle'), title);
     $('words').replaceChildren(...wordItems(words));
-    $('resultNote').textContent = note;
+    put($('resultNote'), note);
     $('result').hidden = false;
     $('resultTitle').focus();
     timer = setTimeout(wipe, 5 * 60 * 1000);
@@ -643,64 +830,65 @@ function render(title, words, note, fail = false) {
    n'est jamais réaffichée, et une erreur de copie est localisée au mot près. */
 async function verify(decoy, secret, legacy) {
     const original = parse($('original').value), lang = legacy ? EN : await detect(original);
-    if (!original.length) throw new Error("Saisis ta phrase d'origine pour comparer.");
+    if (!original.length) throw fail(t`Saisis ta phrase d'origine pour comparer.`);
     const bad = unknownWord(original, lang);
-    if (bad) throw new Error("Phrase d'origine. " + bad);
-    if (!legacy && SIZES.includes(decoy.length) && await detect(decoy) !== lang) throw new Error("Le leurre et la phrase d'origine ne sont pas dans la même langue. Un leurre garde toujours la langue de la phrase.");
-    if (original.length !== decoy.length) throw new Error(`Le leurre a ${decoy.length} mots et la phrase d'origine ${original.length}. Ils doivent en avoir autant.`);
+    if (bad) throw fail(t`Phrase d'origine. ${bad}`);
+    if (!legacy && SIZES.includes(decoy.length) && await detect(decoy) !== lang) throw fail(t`Le leurre et la phrase d'origine ne sont pas dans la même langue. Un leurre garde toujours la langue de la phrase.`);
+    if (original.length !== decoy.length) throw fail(t`Le leurre a ${decoy.length} mots et la phrase d'origine ${original.length}. Ils doivent en avoir autant.`);
     let expected;
     if (legacy) expected = await encodeV1(original, secret);
     else {
-        if (!SIZES.includes(original.length)) throw new Error(`Il faut 12, 15, 18, 21 ou 24 mots. Tu en as saisi ${original.length}.`);
+        if (!SIZES.includes(original.length)) throw fail(t`Il faut 12, 15, 18, 21 ou 24 mots. Tu en as saisi ${original.length}.`);
         const entropy = await wordsToEntropy(original, lang);
-        if (!entropy) throw new Error("Phrase d'origine : la somme de contrôle est fausse. Un mot est erroné ou l'ordre n'est pas le bon.");
+        if (!entropy) throw fail(t`Phrase d'origine : la somme de contrôle est fausse. Un mot est erroné ou l'ordre n'est pas le bon.`);
         expected = await entropyToWords(await permute(entropy, await deriveKey(secret), false), lang);
     }
     const wrong = decoy.flatMap((w, i) => w === plain(expected[i]) ? [] : [i]);
-    if (!wrong.length) return render('Tout concorde', [], legacy
-        ? 'Ce leurre v1 et cette clé correspondent à ta phrase. Recrée-le quand même avec cette version : le format v1 est fragile.'
-        : "Ce leurre et cette clé redonnent exactement ta phrase d'origine.");
-    if (wrong.length <= decoy.length / 2) return render('Erreur de copie dans le leurre', [],
-        'La clé est bonne, mais corrige : ' + wrong.map(i => `mot ${i + 1}, « ${expected[i]} » au lieu de « ${decoy[i]} »`).join(' ; ') + '.', true);
-    render('Ça ne concorde pas', [], "Le leurre ne correspond pas à cette phrase avec cette clé. Vérifie d'abord la clé, puis la phrase d'origine"
-        + (legacy ? '.' : ', ou coche la case CYPHER v1 si le leurre est ancien.'), true);
+    if (!wrong.length) return render(t`Tout concorde`, [], legacy
+        ? t`Ce leurre v1 et cette clé correspondent à ta phrase. Recrée-le quand même avec cette version : le format v1 est fragile.`
+        : t`Ce leurre et cette clé redonnent exactement ta phrase d'origine.`);
+    if (wrong.length <= decoy.length / 2) return render(t`Erreur de copie dans le leurre`, [],
+        t`La clé est bonne, mais corrige : ${listOf(wrong.map(i => t`mot ${i + 1}, « ${expected[i]} » au lieu de « ${decoy[i]} »`))}.`, true);
+    render(t`Ça ne concorde pas`, [], legacy
+        ? t`Le leurre ne correspond pas à cette phrase avec cette clé. Vérifie d'abord la clé, puis la phrase d'origine.`
+        : t`Le leurre ne correspond pas à cette phrase avec cette clé. Vérifie d'abord la clé, puis la phrase d'origine, ou coche la case CYPHER v1 si le leurre est ancien.`, true);
 }
 
 async function run() {
     const hide = mode() === 'hide', legacy = !hide && $('legacy').checked;
     const words = parse($('seed').value), secret = $('key').value;
     if (mode() === 'note') return runNote(secret);
-    if (!words.length) throw new Error('Saisis ta phrase.');
+    if (!words.length) throw fail(t`Saisis ta phrase.`);
     const lang = legacy ? EN : await detect(words);
     const bad = unknownWord(words, lang);
-    if (bad) throw new Error(bad);
+    if (bad) throw fail(bad);
     if (mode() === 'share') return runShare(words);
-    if (!cleanKey(secret)) throw new Error('Saisis ta clé secrète.');
+    if (!cleanKey(secret)) throw fail(t`Saisis ta clé secrète.`);
 
     if (mode() === 'verify') return verify(words, secret, legacy);
 
     if (legacy) {
         const r = await decodeV1(words, secret);
-        return render('Phrase lue au format v1', r.words, r.valid === 1
-            ? "La somme de contrôle est juste. Vérifie l'adresse du portefeuille, puis recrée un leurre avec cette version : le format v1 est fragile."
-            : r.valid > 1 ? "Plusieurs lectures sont possibles à cause d'un défaut de la v1. Vérifie l'adresse du portefeuille."
-            : 'La somme de contrôle est fausse : la clé est sans doute erronée, ou un mot a été mal recopié.');
+        return render(t`Phrase lue au format v1`, r.words, r.valid === 1
+            ? t`La somme de contrôle est juste. Vérifie l'adresse du portefeuille, puis recrée un leurre avec cette version : le format v1 est fragile.`
+            : r.valid > 1 ? t`Plusieurs lectures sont possibles à cause d'un défaut de la v1. Vérifie l'adresse du portefeuille.`
+            : t`La somme de contrôle est fausse : la clé est sans doute erronée, ou un mot a été mal recopié.`);
     }
 
-    if (!SIZES.includes(words.length)) throw new Error(`Il faut 12, 15, 18, 21 ou 24 mots. Tu en as saisi ${words.length}.`);
+    if (!SIZES.includes(words.length)) throw fail(t`Il faut 12, 15, 18, 21 ou 24 mots. Tu en as saisi ${words.length}.`);
     const entropy = await wordsToEntropy(words, lang);
-    if (!entropy) throw new Error("La somme de contrôle est fausse : un mot est erroné ou l'ordre n'est pas le bon." + (hide ? '' : " Si ce leurre vient de l'ancienne version, coche la case CYPHER v1."));
+    if (!entropy) throw fail(hide ? t`La somme de contrôle est fausse : un mot est erroné ou l'ordre n'est pas le bon.` : t`La somme de contrôle est fausse : un mot est erroné ou l'ordre n'est pas le bon. Si ce leurre vient de l'ancienne version, coche la case CYPHER v1.`);
     if (hide) checkNewKey(secret);
 
     const key = await deriveKey(secret);
     const output = await permute(entropy, key, !hide);
     const back = await permute(output, key, hide);
-    if (back.some((b, i) => b !== entropy[i])) throw new Error('La vérification automatique a échoué. Ne note rien et recharge la page.');
+    if (back.some((b, i) => b !== entropy[i])) throw fail(t`La vérification automatique a échoué. Ne note rien et recharge la page.`);
     const result = await entropyToWords(output, lang);
-    if (hide) render('Ton leurre, à noter dans l\'ordre', result, "Relecture automatique réussie. Avant d'effacer quoi que ce soit, refais l'essai toi-même depuis ta copie papier avec l'onglet « Vérifier ».");
-    if (hide) offerPrint([{ title: 'Phrase de récupération', words: result }],
-        'La fiche ne mentionne ni leurre ni Cypher. Dans la fenêtre d\'impression, décoche « En-têtes et pieds de page ». N\'écris jamais ta clé sur la fiche.');
-    else render('Phrase obtenue', result, "Une clé fausse donne aussi une phrase valide. Vérifie que l'adresse du portefeuille est bien la tienne.");
+    if (hide) render(t`Ton leurre, à noter dans l'ordre`, result, t`Relecture automatique réussie. Avant d'effacer quoi que ce soit, refais l'essai toi-même depuis ta copie papier avec l'onglet « Vérifier ».`);
+    if (hide) offerPrint([{ title: t`Phrase de récupération`, words: result }],
+        t`La fiche ne mentionne ni leurre ni Cypher. Dans la fenêtre d'impression, décoche « En-têtes et pieds de page ». N'écris jamais ta clé sur la fiche.`);
+    else render(t`Phrase obtenue`, result, t`Une clé fausse donne aussi une phrase valide. Vérifie que l'adresse du portefeuille est bien la tienne.`);
 }
 
 $('form').addEventListener('submit', async e => {
@@ -709,13 +897,13 @@ $('form').addEventListener('submit', async e => {
     clearResult();
     const controls = [...$('form').querySelectorAll('input,select,textarea,button')];
     controls.forEach(c => { c.disabled = true; });
-    $('go').textContent = 'Calcul en cours…';
+    put($('go'), t`Calcul en cours…`);
     await new Promise(r => setTimeout(r, 50));
     let failure = '';
-    try { await run(); } catch (err) { failure = err.message; }
+    try { await run(); } catch (err) { failure = err.said || err.message; }
     controls.forEach(c => { c.disabled = false; });
-    $('go').textContent = actionLabel();
-    if (failure) { $('error').textContent = failure; $('error').hidden = false; }
+    put($('go'), actionLabel());
+    if (failure) { put($('error'), failure); $('error').hidden = false; }
 });
 
 $('plan').addEventListener('change', clearResult);
@@ -739,16 +927,15 @@ $('wipe').addEventListener('click', () => { wipe(); $(mode() === 'note' ? 'note'
 $('print').addEventListener('click', () => {
     $('sheet').replaceChildren(...sheet.map(buildPage));
     /* Le titre de l'onglet sert d'en-tête et de nom de fichier PDF. */
-    const title = document.title;
     document.title = sheet[0].title;
-    addEventListener('afterprint', () => { document.title = title; }, { once: true });
+    addEventListener('afterprint', () => { document.title = TITLE[ui]; }, { once: true });
     print();
 });
 $('copy').addEventListener('click', async () => {
     let ok = true;
     try { await navigator.clipboard.writeText($('noteOut').value); }
     catch { $('noteOut').select(); ok = document.execCommand('copy'); }
-    $('copy').textContent = ok ? 'Copié' : 'Copie impossible : sélectionne le texte';
+    put($('copy'), ok ? t`Copié` : t`Copie impossible : sélectionne le texte`);
 });
 $('save').addEventListener('click', () => {
     const url = URL.createObjectURL(new Blob([$('noteOut').value], { type: 'text/plain' }));
@@ -765,16 +952,24 @@ $('suggest').addEventListener('click', () => {
     $('confirm').value = '';
     clearResult();
     showKey(true);
-    hint($('keyHint'), 'Note cette clé à part du leurre, puis retape-la ci-dessous.', 'ok');
+    hint($('keyHint'), t`Note cette clé à part du leurre, puis retape-la ci-dessous.`, 'ok');
 });
 addEventListener('online', setNet);
 addEventListener('offline', setNet);
 addEventListener('pagehide', wipe);
 
+for (const el of document.querySelectorAll('main *'))
+    if (!el.children.length && !el.matches('h1, #lang') && /\p{L}/u.test(el.textContent)) put(el, { key: el.textContent, vals: [], toString: say });
+put($('original'), t`La vraie phrase, pour comparer`, 'placeholder');
+$('lang').addEventListener('click', () => {
+    setLanguage(ui === 'fr' ? 'en' : 'fr');
+    try { localStorage.setItem('cypher-lang', ui); } catch { /* Le choix ne sera pas retenu. */ }
+});
+setLanguage(ui);
 setNet();
 setMode();
 if (!globalThis.crypto?.subtle || !globalThis.WebAssembly) {
-    $('error').textContent = 'Ce navigateur ne permet pas le chiffrement ici. Ouvre la page en HTTPS ou avec un navigateur récent.';
+    put($('error'), t`Ce navigateur ne permet pas le chiffrement ici. Ouvre la page en HTTPS ou avec un navigateur récent.`);
     $('error').hidden = false;
     $('go').disabled = true;
 }
