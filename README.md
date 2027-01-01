@@ -18,6 +18,12 @@ Cypher protège tes phrases de récupération de portefeuille crypto, tes mots d
 | Répartir ma phrase entre plusieurs lieux ou personnes | Partager |
 | Protéger un mot de passe, des codes 2FA ou un texte | Note secrète |
 
+## S'entraîner d'abord
+
+Le bouton « S'entraîner avec une fausse phrase » te fait parcourir les gestes essentiels sans risque : créer un leurre, vérifier ta copie, retrouver l'original. La phrase est tirée au hasard, et tu peux essayer une clé fausse pour voir ce qui se passe.
+
+Ne dépose jamais de fonds sur une phrase d'exercice, et n'y utilise ni ta vraie phrase ni ta vraie clé. L'entraînement ne remplace pas un essai complet avec un portefeuille vide.
+
 ## Les onglets en détail
 
 ### Créer un leurre
@@ -117,7 +123,7 @@ Cypher reconnaît seul la langue de la phrase. Le leurre et les parts restent da
 Une fausse copie de Cypher pourrait voler tes phrases. Avant de l'utiliser, compare l'empreinte SHA-256 de ton `index.html` à celle-ci :
 
 ```
-006b75dd8886a89ce0ddd582e23ba7522d3db9aa86b24e066a05bd5311d04c8c
+18a3940a3672b28f503e988c71bfa9364db664f7a1d09d85ab9ef6f0196df2fc
 ```
 
 - **Windows** (PowerShell) : `Get-FileHash index.html`

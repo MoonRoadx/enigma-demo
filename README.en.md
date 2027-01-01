@@ -18,6 +18,12 @@ Cypher protects your crypto wallet recovery phrases, your passwords and your bac
 | Spread my phrase across several places or people | Share |
 | Protect a password, 2FA codes or a text | Secret note |
 
+## Practice first
+
+The “Practice with a fake phrase” button takes you through the essential steps without risk: create a decoy, verify your copy, recover the original. The phrase is drawn at random, and you can try a wrong key to see what happens.
+
+Never send funds to a practice phrase, and never use your real phrase or your real key there. Practice does not replace a full trial run with an empty wallet.
+
 ## The tabs in detail
 
 ### Create a decoy
@@ -117,7 +123,7 @@ Cypher recognizes the language of the phrase by itself. The decoy and the parts 
 A fake copy of Cypher could steal your phrases. Before you use it, compare the SHA-256 fingerprint of your `index.html` with this one:
 
 ```
-006b75dd8886a89ce0ddd582e23ba7522d3db9aa86b24e066a05bd5311d04c8c
+18a3940a3672b28f503e988c71bfa9364db664f7a1d09d85ab9ef6f0196df2fc
 ```
 
 - **Windows** (PowerShell): `Get-FileHash index.html`
