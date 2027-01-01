@@ -2,11 +2,11 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8skD6+TShcKg0rDo1D7jG3fjUKk9JPzOs1TEemYb6+Y=' 'sha256-K8+Xj51gqBOywoi+XK6wdBu94ZpiyJ+y6pl/B78l434=' 'wasm-unsafe-eval'; style-src 'sha256-BcUJJ//xctm+p+HfLAbmND+/oRq3Lj4Y4EtkcaDiDD4='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8skD6+TShcKg0rDo1D7jG3fjUKk9JPzOs1TEemYb6+Y=' 'sha256-GDpMAAEzMqzN/Lf1+CeMoVE5R7fTr3iY2aH081Cr2zM=' 'wasm-unsafe-eval'; style-src 'sha256-bXylf2wYpRwo6vCF0FGPVqrREH6YaBPH/BCJqSUt9Is='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="Transforme une phrase de récupération en une autre phrase valide, hors ligne.">
-<title>Cypher | Coffre-fort de phrase de récupération</title>
+<meta name="description" content="Protège des phrases de récupération et des notes secrètes, hors ligne.">
+<title>Cypher | Coffre-fort hors ligne</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0d0d0d">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -25,7 +25,8 @@ h1 { margin:0; color:var(--green); font-size:1.7rem; letter-spacing:.18em; line-
 header p { margin:6px 0 0; color:var(--muted); font-size:.9rem; }
 #net { margin:18px 0; padding:10px 12px; border:1px solid var(--line); font-size:.9rem; }
 #net.online { border-color:var(--warn); color:var(--warn); }
-fieldset { border:0; margin:0 0 22px; padding:0; display:grid; grid-template-columns:1fr 1fr; }
+fieldset { border:0; margin:0 0 22px; padding:0; display:grid; grid-template-columns:repeat(5,1fr); }
+#shareField, #noteMode { grid-template-columns:1fr 1fr; }
 legend { padding:0 0 8px; font-weight:bold; }
 .mode { position:relative; }
 .mode input { position:absolute; opacity:0; inset:0; width:100%; height:100%; margin:0; cursor:pointer; }
@@ -36,35 +37,38 @@ legend { padding:0 0 8px; font-weight:bold; }
 .field > label { display:block; margin-bottom:8px; font-weight:bold; }
 .hint { margin:6px 0 0; font-size:.85rem; color:var(--muted); min-height:1.3em; }
 .hint.bad { color:var(--bad); } .hint.ok { color:var(--green); }
-textarea, .field input { width:100%; background:#000; color:var(--text); border:1px solid var(--line); padding:12px; font:inherit; border-radius:0; }
+textarea, select, .field input { width:100%; background:#000; color:var(--text); border:1px solid var(--line); padding:12px; font:inherit; border-radius:0; }
 textarea { resize:vertical; min-height:104px; }
 button { font:inherit; font-weight:bold; min-height:44px; padding:10px 16px; cursor:pointer; border:1px solid var(--line); background:transparent; color:var(--text); border-radius:0; }
 button:hover { border-color:var(--green); }
 button:disabled { opacity:.5; cursor:wait; }
 button.primary { width:100%; min-height:52px; background:var(--green); border-color:var(--green); color:#000; }
 button.primary:hover { background:#5cff86; }
-:is(button,input,textarea,summary):focus-visible { outline:2px solid #fff; outline-offset:2px; }
+:is(button,input,select,textarea,summary):focus-visible { outline:2px solid #fff; outline-offset:2px; }
 .row { display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
 .check { display:flex; gap:10px; align-items:flex-start; font-size:.9rem; margin:0 0 20px; }
 .check input { width:20px; height:20px; margin:2px 0 0; flex:none; accent-color:var(--green); }
+#progress { margin:0 0 20px; }
 #error { margin:14px 0 0; padding:12px; border:1px solid var(--bad); color:var(--bad); }
 #result { margin-top:26px; padding-top:22px; border-top:1px solid var(--line); }
 h2 { margin:0 0 12px; font-size:1.05rem; color:var(--green); }
-#words { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; }
-#words li { background:var(--panel); padding:8px 10px; color:#fff; display:flex; gap:10px; }
-#words b { color:var(--muted); font-weight:normal; min-width:1.6em; text-align:right; }
+#result.fail h2 { color:var(--bad); }
+.part { margin-bottom:22px; } h3 { margin:0 0 8px; font-size:1rem; }
+#words, .part ol { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; }
+#words li, .part li { background:var(--panel); padding:8px 10px; color:#fff; display:flex; gap:10px; }
+#words b, .part b { color:var(--muted); font-weight:normal; min-width:1.6em; text-align:right; }
 .note { background:var(--panel); padding:12px 14px; margin:14px 0 0; font-size:.9rem; }
 details { margin-top:26px; border-top:1px solid var(--line); padding-top:16px; font-size:.9rem; }
 summary { cursor:pointer; font-weight:bold; min-height:28px; }
 details li { margin-bottom:8px; }
-@media (max-width:600px) { main { border:0; padding:4px; } #words { grid-template-columns:1fr 1fr; } }
+@media (max-width:600px) { .mode span { font-size:.85rem; padding:8px 4px; } main { border:0; padding:4px; } #words, .part ol, fieldset { grid-template-columns:1fr 1fr; } .last { grid-column:1 / -1; } }
 </style>
 </head>
 <body>
 <main>
   <header>
     <img src="icon-192.png" alt="">
-    <div><h1>CYPHER</h1><p>Cache ta phrase de récupération derrière une autre phrase valide.</p></div>
+    <div><h1>CYPHER</h1><p>Protège tes phrases de récupération et tes secrets, hors ligne.</p></div>
   </header>
 
   <p id="net" role="status"></p>
@@ -74,15 +78,47 @@ details li { margin-bottom:8px; }
       <legend>Que veux-tu faire ?</legend>
       <label class="mode"><input type="radio" name="mode" value="hide" checked><span>Créer un leurre</span></label>
       <label class="mode"><input type="radio" name="mode" value="reveal"><span>Retrouver l'original</span></label>
+      <label class="mode"><input type="radio" name="mode" value="verify"><span>Vérifier</span></label>
+      <label class="mode"><input type="radio" name="mode" value="share"><span>Partager</span></label>
+      <label class="mode last"><input type="radio" name="mode" value="note"><span>Note secrète</span></label>
     </fieldset>
 
-    <div class="field">
+    <fieldset id="shareField" hidden>
+      <legend>Partager en plusieurs parts</legend>
+      <label class="mode"><input type="radio" name="share" value="split" checked><span>Découper</span></label>
+      <label class="mode"><input type="radio" name="share" value="join"><span>Reconstituer</span></label>
+    </fieldset>
+
+    <fieldset id="noteMode" hidden>
+      <legend>Mots de passe, codes 2FA, texte libre</legend>
+      <label class="mode"><input type="radio" name="note" value="seal" checked><span>Chiffrer</span></label>
+      <label class="mode"><input type="radio" name="note" value="open"><span>Déchiffrer</span></label>
+    </fieldset>
+
+    <div class="field" id="planField" hidden>
+      <label for="plan">Nombre de parts</label>
+      <select id="plan" aria-describedby="planHint">
+        <option value="2/3">3 parts, 2 suffisent</option>
+        <option value="3/5">5 parts, 3 suffisent</option>
+        <option value="4/7">7 parts, 4 suffisent</option>
+      </select>
+      <p class="hint" id="planHint">En dessous de ce nombre, les parts ne révèlent rien de la phrase. Pour plus de sécurité, découpe ton leurre : il faudra aussi ta clé.</p>
+    </div>
+
+    <p class="note" id="progress" role="status" hidden></p>
+
+    <div class="field" id="noteField" hidden>
+      <label for="note" id="noteLabel">Texte à protéger</label>
+      <textarea id="note" rows="7" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></textarea>
+    </div>
+
+    <div class="field" id="seedField">
       <label for="seed" id="seedLabel">Phrase d'origine</label>
       <textarea id="seed" rows="4" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="seedHint" placeholder="12, 15, 18, 21 ou 24 mots anglais"></textarea>
       <p class="hint" id="seedHint" aria-live="polite"></p>
     </div>
 
-    <div class="field">
+    <div class="field" id="keyField">
       <label for="key">Clé secrète</label>
       <input id="key" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="keyHint">
       <p class="hint" id="keyHint"></p>
@@ -97,6 +133,12 @@ details li { margin-bottom:8px; }
       <input id="confirm" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false">
     </div>
 
+    <div class="field" id="originalField" hidden>
+      <label for="original">Phrase d'origine</label>
+      <textarea id="original" rows="4" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="originalHint" placeholder="La vraie phrase, pour comparer"></textarea>
+      <p class="hint" id="originalHint" aria-live="polite"></p>
+    </div>
+
     <label class="check" id="legacyField" hidden><input type="checkbox" id="legacy"><span>Ce leurre a été créé avec l'ancienne version (CYPHER v1)</span></label>
 
     <button class="primary" id="go">Créer le leurre</button>
@@ -106,6 +148,11 @@ details li { margin-bottom:8px; }
   <section id="result" hidden aria-live="polite">
     <h2 id="resultTitle" tabindex="-1"></h2>
     <ol id="words"></ol>
+    <div id="parts"></div>
+    <div id="noteResult" hidden>
+      <textarea id="noteOut" rows="7" readonly spellcheck="false" aria-labelledby="resultTitle"></textarea>
+      <div class="row"><button type="button" id="copy">Copier</button><button type="button" id="save">Enregistrer en fichier</button></div>
+    </div>
     <p class="note" id="resultNote"></p>
     <div class="row"><button type="button" id="wipe">Tout effacer</button></div>
     <p class="hint">Effacement automatique après 5 minutes.</p>
@@ -114,8 +161,8 @@ details li { margin-bottom:8px; }
   <details>
     <summary>À savoir avant de t'en servir</summary>
     <ul>
-      <li>Clé perdue = phrase perdue. Personne ne peut la retrouver à ta place.</li>
-      <li>Une clé fausse donne aussi une phrase valide, sans message d'erreur. Vérifie toujours l'adresse du portefeuille obtenu.</li>
+      <li>Clé perdue = phrase ou note perdue. Personne ne peut la retrouver à ta place.</li>
+      <li>Avec un leurre, une clé fausse donne aussi une phrase valide, sans message d'erreur. Vérifie toujours l'adresse du portefeuille obtenu.</li>
       <li>Fais un essai complet avec un portefeuille vide avant d'y confier des fonds.</li>
       <li>Une phrase tapée sur un appareil infecté est compromise. Utilise un appareil sain et coupé du réseau.</li>
       <li>Ne change pas de version de l'application sans garder une copie de celle qui a créé ton leurre.</li>
@@ -163,11 +210,15 @@ const SALT = 'cypher-seed-vault-v2';
 const ROUNDS = 10;
 const cleanKey = s => s.normalize('NFKC').trim();
 
-async function deriveKey(secret) {
-    const raw = await hashwasm.argon2id({
-        password: cleanKey(secret), salt: SALT, parallelism: 1,
+async function stretch(secret, salt) {
+    return hashwasm.argon2id({
+        password: cleanKey(secret), salt, parallelism: 1,
         iterations: 6, memorySize: 65536, hashLength: 32, outputType: 'binary'
     });
+}
+
+async function deriveKey(secret) {
+    const raw = await stretch(secret, SALT);
     return crypto.subtle.importKey('raw', raw, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
 }
 
@@ -216,12 +267,111 @@ async function decodeV1(words, secret) {
     return { words: valid[0] || options[0], valid: valid.length };
 }
 
+async function encodeV1(words, secret) {
+    const old = WORDS.slice();
+    old.splice(old.indexOf('second'), 0, 'second');
+    const out = [];
+    for (let i = 0; i < words.length; i++) {
+        const h = await sha256(new TextEncoder().encode(secret + i));
+        out.push(old[(old.indexOf(words[i]) + h[0] + 256 * h[1]) % 2048]);
+    }
+    return out;
+}
+
+/* ---------- Partage : Shamir sur GF(256), format décrit dans README.md ----------
+   Part = [1|seuil] [numéro|total] [lot : 4 octets] [données] [contrôle : 4 octets],
+   écrite avec les mots BIP-39. Sa longueur (19, 22, 25, 28 ou 31 mots) n'est
+   jamais celle d'une phrase de portefeuille, pour éviter toute confusion. */
+const PART_SIZES = { 19: 16, 22: 20, 25: 24, 28: 28, 31: 32 };
+
+function gmul(a, b) {
+    let r = 0;
+    for (let i = 0; i < 8; i++) {
+        r ^= a & -(b & 1);
+        b >>= 1;
+        a = ((a << 1) ^ (0x11b & -(a >> 7))) & 0x1ff;
+    }
+    return r;
+}
+function ginv(a) { let r = 1; for (let i = 0; i < 254; i++) r = gmul(r, a); return r; }
+
+async function splitSecret(secret, need, total) {
+    const lot = crypto.getRandomValues(new Uint8Array(4));
+    const coeffs = [secret];
+    for (let i = 1; i < need; i++) coeffs.push(crypto.getRandomValues(new Uint8Array(secret.length)));
+    const parts = [];
+    for (let x = 1; x <= total; x++) {
+        const data = secret.map((_, j) => coeffs.reduceRight((acc, c) => gmul(acc, x) ^ c[j], 0));
+        const body = new Uint8Array([16 | need, x << 4 | total, ...lot, ...data]);
+        const bits = toBits(body) + toBits((await sha256(body)).slice(0, 4));
+        parts.push(bits.padEnd(Math.ceil(bits.length / 11) * 11, '0').match(/.{11}/g).map(b => WORDS[parseInt(b, 2)]));
+    }
+    return parts;
+}
+
+async function readPart(words) {
+    const size = PART_SIZES[words.length];
+    if (!size) throw new Error(`Une part compte 19, 22, 25, 28 ou 31 mots. Tu en as saisi ${words.length}.`);
+    const bits = words.map(w => INDEX.get(w).toString(2).padStart(11, '0')).join('');
+    const bytes = Uint8Array.from(bits.slice(0, (size + 10) * 8).match(/.{8}/g), b => parseInt(b, 2));
+    const body = bytes.slice(0, size + 6), check = (await sha256(body)).slice(0, 4);
+    if (/1/.test(bits.slice((size + 10) * 8)) || check.some((b, i) => b !== bytes[size + 6 + i]))
+        throw new Error("Cette part contient une erreur : un mot est mal copié ou l'ordre n'est pas le bon.");
+    if (body[0] >> 4 !== 1) throw new Error("Cette part vient d'une autre version de l'application.");
+    return { need: body[0] & 15, x: body[1] >> 4, total: body[1] & 15, lot: body.slice(2, 6).join(), data: body.slice(6) };
+}
+
+function joinParts(parts) {
+    const used = parts.slice(0, parts[0].need);
+    return used[0].data.map((_, j) => used.reduce((sum, p) => {
+        let l = 1;
+        for (const q of used) if (q !== p) l = gmul(l, gmul(q.x, ginv(q.x ^ p.x)));
+        return sum ^ gmul(p.data[j], l);
+    }, 0));
+}
+
+/* ---------- Notes : AES-256-GCM, format décrit dans README.md ---------- */
+const NOTE_TAG = 'CYPHER-NOTE-1.';
+const NOTE_MAX = 20000;
+const noteKey = async (secret, salt, use) => crypto.subtle.importKey('raw', await stretch(secret, salt), 'AES-GCM', false, [use]);
+const gcm = iv => ({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode(NOTE_TAG) });
+
+async function sealNote(text, secret) {
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const raw = new TextEncoder().encode(text);
+    /* Complété au multiple de 64 octets pour ne pas trahir la longueur d'un mot de passe. */
+    const padded = new Uint8Array(Math.ceil((raw.length + 1) / 64) * 64);
+    padded.set(raw);
+    padded[raw.length] = 0x80;
+    const box = new Uint8Array(await crypto.subtle.encrypt(gcm(iv), await noteKey(secret, salt, 'encrypt'), padded));
+    const bin = Array.from([...salt, ...iv, ...box], b => String.fromCharCode(b)).join('');
+    return NOTE_TAG + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+async function openNote(sealed, secret) {
+    const s = sealed.replace(/\s+/g, '');
+    if (!s.startsWith(NOTE_TAG)) throw new Error(`Ce texte n'est pas une note Cypher. Il doit commencer par « ${NOTE_TAG} ».`);
+    let bytes;
+    try { bytes = Uint8Array.from(atob(s.slice(NOTE_TAG.length).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)); }
+    catch { throw new Error('La note chiffrée est abîmée ou incomplète.'); }
+    if (bytes.length < 16 + 12 + 64 + 16) throw new Error('La note chiffrée est incomplète.');
+    const key = await noteKey(secret, bytes.slice(0, 16), 'decrypt');
+    let padded;
+    try { padded = new Uint8Array(await crypto.subtle.decrypt(gcm(bytes.slice(16, 28)), key, bytes.slice(28))); }
+    catch { throw new Error('Clé fausse, ou note modifiée ou incomplète.'); }
+    return new TextDecoder().decode(padded.slice(0, padded.lastIndexOf(0x80)));
+}
+
 /* ---------- Interface ---------- */
 const $ = id => document.getElementById(id);
 const mode = () => document.querySelector('input[name=mode]:checked').value;
 const parse = s => s.normalize('NFKD').toLowerCase().replace(/[\d.,;:()\-]+/g, ' ').trim().split(/\s+/).filter(Boolean);
 const MIN_KEY = 12;
-let timer = 0;
+const ACTIONS = { hide: 'Créer le leurre', reveal: "Retrouver l'original", verify: 'Vérifier mon leurre' };
+let timer = 0, held = [];
+const joining = () => mode() === 'share' && document.querySelector('input[name=share]:checked').value === 'join';
+const opening = () => mode() === 'note' && document.querySelector('input[name=note]:checked').value === 'open';
+const actionLabel = () => mode() === 'note' ? (opening() ? 'Déchiffrer la note' : 'Chiffrer la note') : mode() !== 'share' ? ACTIONS[mode()] : joining() ? 'Ajouter cette part' : 'Découper la phrase';
 
 function distance(a, b) {
     let row = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -243,17 +393,19 @@ function unknownWord(words) {
 
 function hint(el, text, cls) { el.textContent = text; el.className = 'hint ' + (cls || ''); }
 
-async function checkSeed(final) {
-    const text = $('seed').value, words = parse(text);
-    if (!words.length) return hint($('seedHint'), '');
+async function checkSeed(final, id = 'seed') {
+    const box = $(id), out = $(id + 'Hint');
+    const text = box.value, words = parse(text);
+    if (!words.length) return hint(out, '');
     const typing = !final && !/\s$/.test(text);
     const bad = unknownWord(typing ? words.slice(0, -1) : words);
-    if (bad) return hint($('seedHint'), bad, 'bad');
-    if (!SIZES.includes(words.length) || words.some(w => !INDEX.has(w))) return hint($('seedHint'), `${words.length} mot${words.length > 1 ? 's' : ''}`);
-    if (mode() === 'reveal' && $('legacy').checked) return hint($('seedHint'), `${words.length} mots`);
+    if (bad) return hint(out, bad, 'bad');
+    if (joining() && id === 'seed') return hint(out, `${words.length} mot${words.length > 1 ? 's' : ''}`);
+    if (!SIZES.includes(words.length) || words.some(w => !INDEX.has(w))) return hint(out, `${words.length} mot${words.length > 1 ? 's' : ''}`);
+    if (!$('legacyField').hidden && $('legacy').checked) return hint(out, `${words.length} mots`);
     const ok = await wordsToEntropy(words);
-    if ($('seed').value !== text) return;
-    hint($('seedHint'), ok ? `${words.length} mots, phrase valide` : `${words.length} mots, mais la somme de contrôle est fausse`, ok ? 'ok' : 'bad');
+    if (box.value !== text) return;
+    hint(out, ok ? `${words.length} mots, phrase valide` : `${words.length} mots, mais la somme de contrôle est fausse`, ok ? 'ok' : 'bad');
 }
 
 function setNet() {
@@ -267,8 +419,20 @@ function setNet() {
 function clearResult() {
     clearTimeout(timer);
     $('words').replaceChildren();
+    $('parts').replaceChildren();
+    $('noteOut').value = '';
+    $('noteResult').hidden = true;
+    $('copy').textContent = 'Copier';
     $('result').hidden = true;
+    $('result').className = '';
+    showProgress();
     $('error').hidden = true;
+}
+
+function showProgress() {
+    const p = held[0];
+    $('progress').hidden = !p;
+    if (p) $('progress').textContent = `Parts déjà ajoutées : ${held.map(h => h.x).join(', ')}. Il en manque ${p.need - held.length}.`;
 }
 
 function showKey(on) {
@@ -278,44 +442,154 @@ function showKey(on) {
 }
 
 function wipe() {
-    for (const id of ['seed', 'key', 'confirm']) $(id).value = '';
+    for (const id of ['seed', 'key', 'confirm', 'original', 'note']) $(id).value = '';
+    held = [];
     showKey(false);
     clearResult();
     setMode();
 }
 
 function setMode() {
-    const hide = mode() === 'hide';
+    const hide = mode() === 'hide', verify = mode() === 'verify', share = mode() === 'share', join = joining();
+    const note = mode() === 'note', open = opening(), creating = hide || (note && !open);
     clearResult();
-    $('seedLabel').textContent = hide ? "Phrase d'origine" : 'Phrase leurre';
-    $('go').textContent = hide ? 'Créer le leurre' : "Retrouver l'original";
-    $('confirmField').hidden = $('suggest').hidden = !hide;
-    $('legacyField').hidden = hide;
-    hint($('keyHint'), hide ? `${MIN_KEY} caractères minimum. Plusieurs mots tirés au hasard valent mieux qu'un mot de passe court.` : 'Majuscules et accents comptent.');
+    $('seedLabel').textContent = join ? 'Une part' : share ? 'Phrase à découper' : hide ? "Phrase d'origine" : 'Phrase leurre';
+    $('seed').placeholder = join ? 'Les mots d\'une seule part' : '12, 15, 18, 21 ou 24 mots anglais';
+    $('go').textContent = actionLabel();
+    $('noteMode').hidden = $('noteField').hidden = !note;
+    $('seedField').hidden = note;
+    $('noteLabel').textContent = open ? 'Note chiffrée' : 'Texte à protéger';
+    $('note').placeholder = open ? NOTE_TAG + '…' : 'Codes de secours, mot de passe, consignes…';
+    $('shareField').hidden = !share;
+    $('planField').hidden = !share || join;
+    $('keyField').hidden = share;
+    $('originalField').hidden = !verify;
+    $('confirmField').hidden = $('suggest').hidden = !creating;
+    $('legacyField').hidden = hide || share || note;
+    hint($('keyHint'), creating ? `${MIN_KEY} caractères minimum. Plusieurs mots tirés au hasard valent mieux qu'un mot de passe court.` : 'Majuscules et accents comptent.');
     checkSeed(true);
+    checkSeed(true, 'original');
 }
 
-function render(title, words, note) {
-    $('resultTitle').textContent = title;
-    $('words').replaceChildren(...words.map((w, i) => {
-        const li = document.createElement('li'), n = document.createElement('b');
-        n.textContent = i + 1;
-        li.append(n, ' ', w);
-        return li;
+const wordItems = words => words.map((w, i) => {
+    const li = document.createElement('li'), n = document.createElement('b');
+    n.textContent = i + 1;
+    li.append(n, ' ', w);
+    return li;
+});
+
+async function runShare(words) {
+    if (joining()) {
+        const part = await readPart(words);
+        if (held.length) {
+            const f = held[0];
+            if (f.lot !== part.lot || f.need !== part.need || f.data.length !== part.data.length) throw new Error("Cette part vient d'un autre découpage. Utilise des parts du même lot.");
+            if (held.some(h => h.x === part.x)) throw new Error(`La part ${part.x} est déjà ajoutée. Il en faut une autre.`);
+        }
+        held.push(part);
+        $('seed').value = '';
+        hint($('seedHint'), '');
+        if (held.length < part.need) return showProgress();
+        const phrase = await entropyToWords(joinParts(held));
+        held = [];
+        showProgress();
+        return render('Phrase reconstituée', phrase, "Vérifie l'adresse du portefeuille. Si tu avais découpé un leurre, passe ensuite par « Retrouver l'original » avec ta clé.");
+    }
+    if (!SIZES.includes(words.length)) throw new Error(`Il faut 12, 15, 18, 21 ou 24 mots. Tu en as saisi ${words.length}.`);
+    const entropy = await wordsToEntropy(words);
+    if (!entropy) throw new Error("La somme de contrôle est fausse : un mot est erroné ou l'ordre n'est pas le bon.");
+    const [need, total] = $('plan').value.split('/').map(Number);
+    const parts = await splitSecret(entropy, need, total);
+    /* Chaque part doit servir à au moins une relecture réussie. */
+    const read = await Promise.all(parts.map(readPart));
+    for (let i = 0; i < total; i++) {
+        const back = joinParts(Array.from({ length: need }, (_, j) => read[(i + j) % total]));
+        if (back.some((b, j) => b !== entropy[j])) throw new Error('La vérification automatique a échoué. Ne note rien et recharge la page.');
+    }
+    render(`${total} parts, ${need} suffisent`, [], `Recopie chaque part sur une feuille à part, avec son numéro, et range-les dans des lieux différents. Teste ensuite « Reconstituer » avec ${need} feuilles avant de t'y fier.`);
+    $('parts').replaceChildren(...parts.map((w, i) => {
+        const box = document.createElement('div'), h = document.createElement('h3'), ol = document.createElement('ol');
+        box.className = 'part';
+        h.textContent = `Part ${i + 1} sur ${total}`;
+        ol.append(...wordItems(w));
+        box.append(h, ol);
+        return box;
     }));
+}
+
+async function runNote(secret) {
+    const text = $('note').value, open = opening();
+    if (!text.trim()) throw new Error(open ? 'Colle ta note chiffrée.' : 'Écris le texte à protéger.');
+    if (!cleanKey(secret)) throw new Error('Saisis ta clé secrète.');
+    let out;
+    if (open) out = await openNote(text, secret);
+    else {
+        if (text.length > NOTE_MAX) throw new Error(`Texte trop long : ${NOTE_MAX} caractères maximum.`);
+        checkNewKey(secret);
+        out = await sealNote(text, secret);
+        if (await openNote(out, secret) !== new TextDecoder().decode(new TextEncoder().encode(text))) throw new Error('La vérification automatique a échoué. Recharge la page.');
+    }
+    render(open ? 'Note déchiffrée' : 'Note chiffrée', [], open
+        ? 'Ce texte est lisible par tous. Efface-le après usage, et vide le presse-papiers si tu le copies.'
+        : 'Relecture automatique réussie. Tu peux garder ce texte où tu veux, mais pas avec la clé. Sans la clé, il est illisible.');
+    $('noteOut').value = out;
+    $('save').hidden = open;
+    $('noteResult').hidden = false;
+}
+
+function checkNewKey(secret) {
+    if (cleanKey(secret).length < MIN_KEY) throw new Error(`Clé trop courte : ${MIN_KEY} caractères minimum.`);
+    if (cleanKey(secret) !== cleanKey($('confirm').value)) throw new Error('Les deux clés ne sont pas identiques.');
+}
+
+function render(title, words, note, fail = false) {
+    $('result').className = fail ? 'fail' : '';
+    $('words').hidden = !words.length;
+    $('resultTitle').textContent = title;
+    $('words').replaceChildren(...wordItems(words));
     $('resultNote').textContent = note;
     $('result').hidden = false;
     $('resultTitle').focus();
     timer = setTimeout(wipe, 5 * 60 * 1000);
 }
 
+/* Recalcule le leurre attendu et le compare à celui saisi. La phrase d'origine
+   n'est jamais réaffichée, et une erreur de copie est localisée au mot près. */
+async function verify(decoy, secret, legacy) {
+    const original = parse($('original').value);
+    if (!original.length) throw new Error("Saisis ta phrase d'origine pour comparer.");
+    const bad = unknownWord(original);
+    if (bad) throw new Error("Phrase d'origine. " + bad);
+    if (original.length !== decoy.length) throw new Error(`Le leurre a ${decoy.length} mots et la phrase d'origine ${original.length}. Ils doivent en avoir autant.`);
+    let expected;
+    if (legacy) expected = await encodeV1(original, secret);
+    else {
+        if (!SIZES.includes(original.length)) throw new Error(`Il faut 12, 15, 18, 21 ou 24 mots. Tu en as saisi ${original.length}.`);
+        const entropy = await wordsToEntropy(original);
+        if (!entropy) throw new Error("Phrase d'origine : la somme de contrôle est fausse. Un mot est erroné ou l'ordre n'est pas le bon.");
+        expected = await entropyToWords(await permute(entropy, await deriveKey(secret), false));
+    }
+    const wrong = decoy.flatMap((w, i) => w === expected[i] ? [] : [i]);
+    if (!wrong.length) return render('Tout concorde', [], legacy
+        ? 'Ce leurre v1 et cette clé correspondent à ta phrase. Recrée-le quand même avec cette version : le format v1 est fragile.'
+        : "Ce leurre et cette clé redonnent exactement ta phrase d'origine.");
+    if (wrong.length <= decoy.length / 2) return render('Erreur de copie dans le leurre', [],
+        'La clé est bonne, mais corrige : ' + wrong.map(i => `mot ${i + 1}, « ${expected[i]} » au lieu de « ${decoy[i]} »`).join(' ; ') + '.', true);
+    render('Ça ne concorde pas', [], "Le leurre ne correspond pas à cette phrase avec cette clé. Vérifie d'abord la clé, puis la phrase d'origine"
+        + (legacy ? '.' : ', ou coche la case CYPHER v1 si le leurre est ancien.'), true);
+}
+
 async function run() {
     const hide = mode() === 'hide', legacy = !hide && $('legacy').checked;
     const words = parse($('seed').value), secret = $('key').value;
+    if (mode() === 'note') return runNote(secret);
     if (!words.length) throw new Error('Saisis ta phrase.');
     const bad = unknownWord(words);
     if (bad) throw new Error(bad);
+    if (mode() === 'share') return runShare(words);
     if (!cleanKey(secret)) throw new Error('Saisis ta clé secrète.');
+
+    if (mode() === 'verify') return verify(words, secret, legacy);
 
     if (legacy) {
         const r = await decodeV1(words, secret);
@@ -328,17 +602,14 @@ async function run() {
     if (!SIZES.includes(words.length)) throw new Error(`Il faut 12, 15, 18, 21 ou 24 mots. Tu en as saisi ${words.length}.`);
     const entropy = await wordsToEntropy(words);
     if (!entropy) throw new Error("La somme de contrôle est fausse : un mot est erroné ou l'ordre n'est pas le bon." + (hide ? '' : " Si ce leurre vient de l'ancienne version, coche la case CYPHER v1."));
-    if (hide) {
-        if (cleanKey(secret).length < MIN_KEY) throw new Error(`Clé trop courte : ${MIN_KEY} caractères minimum.`);
-        if (cleanKey(secret) !== cleanKey($('confirm').value)) throw new Error('Les deux clés ne sont pas identiques.');
-    }
+    if (hide) checkNewKey(secret);
 
     const key = await deriveKey(secret);
     const output = await permute(entropy, key, !hide);
     const back = await permute(output, key, hide);
     if (back.some((b, i) => b !== entropy[i])) throw new Error('La vérification automatique a échoué. Ne note rien et recharge la page.');
     const result = await entropyToWords(output);
-    if (hide) render('Ton leurre, à noter dans l\'ordre', result, "Relecture automatique réussie. Avant d'effacer quoi que ce soit, refais l'essai toi-même depuis ta copie papier avec « Retrouver l'original ».");
+    if (hide) render('Ton leurre, à noter dans l\'ordre', result, "Relecture automatique réussie. Avant d'effacer quoi que ce soit, refais l'essai toi-même depuis ta copie papier avec l'onglet « Vérifier ».");
     else render('Phrase obtenue', result, "Une clé fausse donne aussi une phrase valide. Vérifie que l'adresse du portefeuille est bien la tienne.");
 }
 
@@ -346,29 +617,49 @@ $('form').addEventListener('submit', async e => {
     e.preventDefault();
     if ($('go').disabled) return;
     clearResult();
-    const controls = [...$('form').querySelectorAll('input,textarea,button')];
+    const controls = [...$('form').querySelectorAll('input,select,textarea,button')];
     controls.forEach(c => { c.disabled = true; });
     $('go').textContent = 'Calcul en cours…';
     await new Promise(r => setTimeout(r, 50));
     let failure = '';
     try { await run(); } catch (err) { failure = err.message; }
     controls.forEach(c => { c.disabled = false; });
-    $('go').textContent = mode() === 'hide' ? 'Créer le leurre' : "Retrouver l'original";
+    $('go').textContent = actionLabel();
     if (failure) { $('error').textContent = failure; $('error').hidden = false; }
 });
 
-document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', () => {
+$('plan').addEventListener('change', clearResult);
+document.querySelectorAll('input[name=mode], input[name=share], input[name=note]').forEach(r => r.addEventListener('change', () => {
     /* On ne garde pas la phrase précédente à l'écran en changeant de sens. */
     $('seed').value = '';
     $('confirm').value = '';
+    $('original').value = '';
+    $('note').value = '';
+    held = [];
     setMode();
 }));
-$('seed').addEventListener('input', () => { clearResult(); checkSeed(false); });
-$('seed').addEventListener('blur', () => checkSeed(true));
-for (const id of ['key', 'confirm']) $(id).addEventListener('input', clearResult);
-$('legacy').addEventListener('change', () => { clearResult(); checkSeed(true); });
+for (const id of ['seed', 'original']) {
+    $(id).addEventListener('input', () => { clearResult(); checkSeed(false, id); });
+    $(id).addEventListener('blur', () => checkSeed(true, id));
+}
+for (const id of ['key', 'confirm', 'note']) $(id).addEventListener('input', clearResult);
+$('legacy').addEventListener('change', () => { clearResult(); checkSeed(true); checkSeed(true, 'original'); });
 $('show').addEventListener('click', () => showKey($('key').type === 'password'));
-$('wipe').addEventListener('click', () => { wipe(); $('seed').focus(); });
+$('wipe').addEventListener('click', () => { wipe(); $(mode() === 'note' ? 'note' : 'seed').focus(); });
+$('copy').addEventListener('click', async () => {
+    let ok = true;
+    try { await navigator.clipboard.writeText($('noteOut').value); }
+    catch { $('noteOut').select(); ok = document.execCommand('copy'); }
+    $('copy').textContent = ok ? 'Copié' : 'Copie impossible : sélectionne le texte';
+});
+$('save').addEventListener('click', () => {
+    const url = URL.createObjectURL(new Blob([$('noteOut').value], { type: 'text/plain' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'note-cypher.txt';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
 $('suggest').addEventListener('click', () => {
     /* 7 mots parmi 2048 = 77 bits ; 65536 est multiple de 2048, donc sans biais. */
     const phrase = Array.from(crypto.getRandomValues(new Uint16Array(7)), n => WORDS[n % 2048]).join('-');
