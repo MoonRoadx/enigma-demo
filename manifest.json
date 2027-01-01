@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Cypher",
   "short_name": "Cypher",
-  "description": "Cache une phrase de récupération derrière une autre phrase valide, hors ligne.",
+  "description": "Protège des phrases de récupération et des notes secrètes, hors ligne.",
   "lang": "fr",
   "start_url": "./index.html",
   "scope": "./",
